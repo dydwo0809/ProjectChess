@@ -3,34 +3,43 @@ using UnityEngine;
 public class Monster : MonoBehaviour
 {
     [SerializeField] float _speed = 2.5f;
-    Transform[] _waypoints;
 
+    MonsterSpawner _spawner;
+    Transform[] _waypoints;
     int _next;
 
-
-    public void Init(Transform[] waypoints)
+    public void Init(MonsterSpawner spawner, Transform[] waypoints)
     {
+        _spawner = spawner;
         _waypoints = waypoints;
-        _next = 0; //
+        _next = 0;
         transform.position = _waypoints[0].position;
-        
     }
-  
+
     public void Move()
     {
-        if (_next >= _waypoints.Length) //스폰과 이동의 차이가 없음 스폰 따로 이동 따로 
+        Vector3 target = _waypoints[_next].position;
+        float step = _speed * Time.deltaTime;
+        float distance = Vector3.Distance(transform.position, target);
+
+        if (distance > step)
         {
-            gameObject.SetActive(false);
+            transform.position = Vector3.MoveTowards(transform.position, target, step);
             return;
         }
 
-        Vector3 target = _waypoints[_next].position;
-        transform.position = Vector3.MoveTowards(transform.position, target, _speed * Time.deltaTime);
+        transform.position = target;
+        _next++;
 
-        if (transform.position == target)
+        if (_next >= _waypoints.Length)
         {
-            _next++;
+            Arrive();
         }
+    }
+
+    void Arrive()
+    {
+        _spawner.ReturnMonster(this);
     }
 
     void Update()
