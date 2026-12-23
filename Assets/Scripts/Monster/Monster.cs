@@ -1,22 +1,26 @@
 using UnityEngine;
 
-public class Monster_Move : MonoBehaviour
+public class Monster : MonoBehaviour
 {
     [SerializeField] float _speed = 2.5f;
-    [SerializeField] Transform[] _waypoints = null;
+    Transform[] _waypoints;
 
-    int _next = 0;
+    int _next;
 
-    
-    void Start()
+
+    public void Init(Transform[] waypoints)
     {
+        _waypoints = waypoints;
+        _next = 0; //
         transform.position = _waypoints[0].position;
         
     }
+  
     public void Move()
     {
-        if (_next >= _waypoints.Length)
+        if (_next >= _waypoints.Length) //스폰과 이동의 차이가 없음 스폰 따로 이동 따로 
         {
+            gameObject.SetActive(false);
             return;
         }
 
