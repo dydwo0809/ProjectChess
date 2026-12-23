@@ -269,7 +269,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Board
   grid: {fileID: 1899404617}
-  PiecePrefab: {fileID: 2169141350877325242, guid: 9b0346849b7ce3c43b776db856062748, type: 3}
+  PiecePrefab: {fileID: 8598774621194262689, guid: 9b0346849b7ce3c43b776db856062748, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

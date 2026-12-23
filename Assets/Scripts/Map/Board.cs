@@ -23,7 +23,13 @@ public class Board : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < cols; j++)
+            {
+                CreatePiece(i, j);
+            }
+        }
     }
 
     // Update is called once per frame
