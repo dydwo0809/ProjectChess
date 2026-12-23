@@ -11,9 +11,9 @@ public class Monster_Move : MonoBehaviour
     void Start()
     {
         transform.position = _waypoints[0].position;
-        Move();
+        
     }
-    public async Awaitable Move()
+    public void Move()
     {
         if (_next >= _waypoints.Length)
         {
@@ -22,6 +22,11 @@ public class Monster_Move : MonoBehaviour
 
         Vector3 target = _waypoints[_next].position;
         transform.position = Vector3.MoveTowards(transform.position, target, _speed * Time.deltaTime);
+
+        if (transform.position == target)
+        {
+            _next++;
+        }
     }
 
     void Update()
