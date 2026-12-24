@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using static UnityEngine.Audio.ProcessorInstance;
 
 
 public class Board : MonoBehaviour
@@ -31,7 +30,7 @@ public class Board : MonoBehaviour
 
     [SerializeField] Piece PiecePrefab;
 
-    int[] consecutiveCounts = new int[width];
+    int[] consecutiveCounts = new int[Mathf.Max(width, height)];
     bool[,] matchMask = new bool[width, height];
 
     PriorityNode[,] parent = new PriorityNode[width, height]; // 나중에 여기 마지막 이동에 대한 정보도 넣어야함
@@ -72,12 +71,16 @@ public class Board : MonoBehaviour
         if (Cmp(a, b))
         {
             a.size += b.size;
+            parent[a.x, a.y] = a; // a는 복사본이라 루트에 따로 다시 저장해야함
             parent[b.x, b.y] = a;
+            
         }
         else
         {
             b.size += a.size;
             parent[a.x, a.y] = b;
+            parent[b.x, b.y] = b; // b는 복사본이라 루트에 따로 다시 저장해야함
+
         }
     }
 
@@ -110,7 +113,6 @@ public class Board : MonoBehaviour
         {
             for (int y = 0; y < height; y++)
             {
-
                 CreateRandomPiece(x, y, height);
             }
         }
@@ -277,7 +279,6 @@ public class Board : MonoBehaviour
                     pointerPiece++;
                     continue;
                 }
-
                 if (pointerNull >= pointerPiece)
                 {
                     pointerPiece = pointerNull + 1;
