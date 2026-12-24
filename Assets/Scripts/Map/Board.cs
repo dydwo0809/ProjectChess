@@ -39,6 +39,8 @@ public class Board : MonoBehaviour
 
     float dropDurationPerCell = 0.1f;
 
+    int movingPieceCount = 0;
+
     void ResetParent()
     {
         for (int x = 0; x < width; x++)
@@ -73,7 +75,7 @@ public class Board : MonoBehaviour
             a.size += b.size;
             parent[a.x, a.y] = a; // a는 복사본이라 루트에 따로 다시 저장해야함
             parent[b.x, b.y] = a;
-            
+
         }
         else
         {
@@ -97,7 +99,7 @@ public class Board : MonoBehaviour
         Vector3 pos = grid.GetCellCenterWorld(cell);
 
         board[x, y] = Instantiate(PiecePrefab, pos, Quaternion.identity, transform);
-        StartCoroutine(MovePiece(board[x, y], x, y, dropDurationPerCell * interval));
+        StartCoroutine(CoMovePiece(board[x, y], x, y, dropDurationPerCell * interval));
         board[x, y].SetColor(level);
     }
 
@@ -146,7 +148,7 @@ public class Board : MonoBehaviour
                     }
                 }
             }
-            
+
             if (consecutiveCounts[height - 1] >= 3)
             {
                 isMatched = true;
@@ -194,11 +196,11 @@ public class Board : MonoBehaviour
         return isMatched;
     }
 
-    IEnumerator MovePiece(Piece piece, int x, int y, float moveDuration)
+    IEnumerator CoMovePiece(Piece piece, int x, int y, float moveDuration)
     {
+        movingPieceCount++;
+
         Vector3 targetPos = grid.GetCellCenterWorld(new Vector3Int(x, y, 0));
-        // 최소 이동 시간, 기획 필요
-        moveDuration = Mathf.Max(moveDuration, 0.001f);
 
         Vector3 startPos = piece.transform.position;
         float t = 0f;
@@ -212,11 +214,12 @@ public class Board : MonoBehaviour
         }
 
         piece.transform.position = targetPos;
+
+        movingPieceCount--;
     }
 
-    IEnumerator MergeMatchedPieces()
+    IEnumerator CoMergeMatchedPieces()
     {
-        yield return new WaitForSeconds(3f);
         // 임시 코드
         // 매치 된 애들 삭제하기 전에 알파값을 0.5로 변경 후 3초 대기
         for (int x = 0; x < width; x++)
@@ -231,8 +234,7 @@ public class Board : MonoBehaviour
                 }
             }
         }
-
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(1f);
 
         for (int x = 0; x < width; x++)
         {
@@ -258,10 +260,8 @@ public class Board : MonoBehaviour
         }
     }
 
-    IEnumerator DropPieces()
+    IEnumerator CoDropPieces()
     {
-        float maxMoveDuration = 0f;
-
         for (int x = 0; x < width; x++)
         {
             int pointerNull = 0;
@@ -281,7 +281,8 @@ public class Board : MonoBehaviour
                 }
                 if (pointerNull >= pointerPiece)
                 {
-                    pointerPiece = pointerNull + 1;
+                    // 임시 코드, 나중에 기물 나오면 그거에 맞게 변경
+                    pointerPiece = Mathf.Min(6, pointerNull + 1);
                     continue;
                 }
                 Piece piece = board[x, pointerPiece];
@@ -290,17 +291,15 @@ public class Board : MonoBehaviour
                 board[x, pointerPiece] = null;
 
                 float moveDuration = dropDurationPerCell * (pointerPiece - pointerNull);
-                maxMoveDuration = Mathf.Max(maxMoveDuration, moveDuration);
-                StartCoroutine(MovePiece(piece, x, pointerNull, moveDuration));
+                StartCoroutine(CoMovePiece(piece, x, pointerNull, moveDuration));
 
                 pointerNull++;
                 pointerPiece++;
             }
 
-            while (pointerNull < height &&  board[x, pointerNull] != null) pointerNull++;
+            while (pointerNull < height && board[x, pointerNull] != null) pointerNull++;
 
             int interval = height - pointerNull;
-            maxMoveDuration = Mathf.Max(maxMoveDuration, dropDurationPerCell * interval);
             while (pointerNull < height)
             {
                 CreateRandomPiece(x, pointerNull, interval);
@@ -308,29 +307,42 @@ public class Board : MonoBehaviour
             }
         }
 
-        yield return new WaitForSeconds(maxMoveDuration);
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
     }
 
-    IEnumerator MatchingProcess()
+    IEnumerator CoMatchingProcess()
     {
         if (isBusy) yield break;
         isBusy = true;
 
         while (Match())
         {
-            yield return StartCoroutine(MergeMatchedPieces());
-            yield return StartCoroutine(DropPieces());
+            yield return StartCoroutine(CoMergeMatchedPieces());
+            yield return StartCoroutine(CoDropPieces());
         }
 
         isBusy = false;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    IEnumerator CoGameStart()
     {
         Init();
 
-        StartCoroutine(MatchingProcess());
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
+
+        yield return StartCoroutine(CoMatchingProcess());
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        StartCoroutine(CoGameStart());
     }
 
     // Update is called once per frame

@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.88, y: 0.8, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.72, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -106,11 +106,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Piece
   level: 0
   sprRenderer: {fileID: 0}
-  tempColor:
-  - {r: 1, g: 0, b: 0, a: 1}
-  - {r: 1, g: 0.5, b: 0, a: 1}
-  - {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  - {r: 0, g: 1, b: 0, a: 1}
-  - {r: 0, g: 0, b: 1, a: 1}
-  - {r: 0.29, g: 0, b: 0.51, a: 1}
-  - {r: 0.56, g: 0, b: 1, a: 1}
