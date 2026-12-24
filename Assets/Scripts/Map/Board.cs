@@ -30,15 +30,14 @@ public class Board : MonoBehaviour
 
     [SerializeField] Piece PiecePrefab;
 
-    int[] consecutiveCounts = new int[width];
+    int[] consecutiveCounts = new int[Mathf.Max(width, height)];
     bool[,] matchMask = new bool[width, height];
 
     PriorityNode[,] parent = new PriorityNode[width, height]; // 나중에 여기 마지막 이동에 대한 정보도 넣어야함
 
-    void InitParents()
-    {
-        ResetParent();
-    }
+    bool isBusy = false;
+
+    float dropDurationPerCell = 0.1f;
 
     void ResetParent()
     {
@@ -71,13 +70,17 @@ public class Board : MonoBehaviour
 
         if (Cmp(a, b))
         {
+            a.size += b.size;
+            parent[a.x, a.y] = a; // a는 복사본이라 루트에 따로 다시 저장해야함
             parent[b.x, b.y] = a;
-            parent[b.x, b.y].size = a.size + b.size;
+            
         }
         else
         {
+            b.size += a.size;
             parent[a.x, a.y] = b;
-            parent[a.x, a.y].size = a.size + b.size;
+            parent[b.x, b.y] = b; // b는 복사본이라 루트에 따로 다시 저장해야함
+
         }
     }
 
@@ -87,14 +90,32 @@ public class Board : MonoBehaviour
         return a.x < b.x;
     }
 
-    void CreatePiece(int x, int y, int level)
+    void CreatePiece(int x, int y, int level, int interval = 0)
     {
-        Vector3Int cell = new Vector3Int(x, y, 0);
+        Vector3Int cell = new Vector3Int(x, y + interval, 0);
 
         Vector3 pos = grid.GetCellCenterWorld(cell);
 
         board[x, y] = Instantiate(PiecePrefab, pos, Quaternion.identity, transform);
+        StartCoroutine(MovePiece(board[x, y], x, y, dropDurationPerCell * interval));
         board[x, y].SetColor(level);
+    }
+
+    void CreateRandomPiece(int x, int y, int interval)
+    {
+        int level = UnityEngine.Random.Range(0, 3);
+        CreatePiece(x, y, level, interval);
+    }
+
+    void Init()
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                CreateRandomPiece(x, y, height);
+            }
+        }
     }
 
     bool Match()
@@ -105,23 +126,23 @@ public class Board : MonoBehaviour
         Array.Clear(matchMask, 0, matchMask.Length); // false로 초기화
 
         // 세로줄 매치 확인
-        for (int i = 0; i < width; i++)
+        for (int x = 0; x < width; x++)
         {
             Array.Fill(consecutiveCounts, 1); // 1로 초기화
-            for (int j = 1; j < height; j++)
+            for (int y = 1; y < height; y++)
             {
-                if (board[i, j].level == board[i, j - 1].level)
+                if (board[x, y].level == board[x, y - 1].level)
                 {
-                    consecutiveCounts[j] = consecutiveCounts[j - 1] + 1;
+                    consecutiveCounts[y] = consecutiveCounts[y - 1] + 1;
                 }
-                else if (consecutiveCounts[j - 1] >= 3)
+                else if (consecutiveCounts[y - 1] >= 3)
                 {
                     isMatched = true;
-                    int count = consecutiveCounts[j - 1];
+                    int count = consecutiveCounts[y - 1];
                     for (int k = 0; k < count; k++)
                     {
-                        matchMask[i, j - 1 - k] = true;
-                        Union(i, j - 1, i, j - 1 - k);
+                        matchMask[x, y - 1 - k] = true;
+                        Union(x, y - 1, x, y - 1 - k);
                     }
                 }
             }
@@ -132,30 +153,30 @@ public class Board : MonoBehaviour
                 int count = consecutiveCounts[height - 1];
                 for (int k = 0; k < count; k++)
                 {
-                    matchMask[i, height - 1 - k] = true;
-                    Union(i, height - 1, i, height - 1 - k);
+                    matchMask[x, height - 1 - k] = true;
+                    Union(x, height - 1, x, height - 1 - k);
                 }
             }
         }
 
         //가로줄 매치 확인
-        for (int i = 0; i < height; i++)
+        for (int y = 0; y < height; y++)
         {
             Array.Fill(consecutiveCounts, 1); // 1로 초기화
-            for (int j = 1; j < width; j++)
+            for (int x = 1; x < width; x++)
             {
-                if (board[j, i].level == board[j - 1, i].level)
+                if (board[x, y].level == board[x - 1, y].level)
                 {
-                    consecutiveCounts[j] = consecutiveCounts[j - 1] + 1;
+                    consecutiveCounts[x] = consecutiveCounts[x - 1] + 1;
                 }
-                else if (consecutiveCounts[j - 1] >= 3)
+                else if (consecutiveCounts[x - 1] >= 3)
                 {
                     isMatched = true;
-                    int count = consecutiveCounts[j - 1];
+                    int count = consecutiveCounts[x - 1];
                     for (int k = 0; k < count; k++)
                     {
-                        matchMask[j - 1 - k, i] = true;
-                        Union(j - 1, i, j - 1 - k, i);
+                        matchMask[x - 1 - k, y] = true;
+                        Union(x - 1, y, x - 1 - k, y);
                     }
                 }
             }
@@ -165,18 +186,39 @@ public class Board : MonoBehaviour
                 int count = consecutiveCounts[width - 1];
                 for (int k = 0; k < count; k++)
                 {
-                    matchMask[width - 1 - k, i] = true;
-                    Union(width - 1, i, width - 1 - k, i);
+                    matchMask[width - 1 - k, y] = true;
+                    Union(width - 1, y, width - 1 - k, y);
                 }
             }
         }
         return isMatched;
     }
 
+    IEnumerator MovePiece(Piece piece, int x, int y, float moveDuration)
+    {
+        Vector3 targetPos = grid.GetCellCenterWorld(new Vector3Int(x, y, 0));
+        // 최소 이동 시간, 기획 필요
+        moveDuration = Mathf.Max(moveDuration, 0.001f);
+
+        Vector3 startPos = piece.transform.position;
+        float t = 0f;
+
+        while (t < moveDuration)
+        {
+            t += Time.deltaTime;
+            piece.transform.position = Vector3.Lerp(startPos, targetPos, t / moveDuration);
+
+            yield return null;
+        }
+
+        piece.transform.position = targetPos;
+    }
+
     IEnumerator MergeMatchedPieces()
     {
         yield return new WaitForSeconds(3f);
-
+        // 임시 코드
+        // 매치 된 애들 삭제하기 전에 알파값을 0.5로 변경 후 3초 대기
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -198,7 +240,9 @@ public class Board : MonoBehaviour
             {
                 if (matchMask[x, y])
                 {
-                    if (x == parent[x, y].x && y == parent[x, y].y)
+                    PriorityNode root = Find(x, y);
+
+                    if (x == root.x && y == root.y)
                     {
                         int nextLevel = board[x, y].level + 1;
                         Destroy(board[x, y].gameObject);
@@ -214,23 +258,79 @@ public class Board : MonoBehaviour
         }
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    IEnumerator DropPieces()
     {
-        InitParents();
+        float maxMoveDuration = 0f;
 
-        for (int i = 0; i < width; i++)
+        for (int x = 0; x < width; x++)
         {
-            for (int j = 0; j < height; j++)
+            int pointerNull = 0;
+            int pointerPiece = 0;
+
+            while (pointerNull < height && pointerPiece < height)
             {
-                int level = UnityEngine.Random.Range(0, 4);
-                CreatePiece(i, j, level);
+                if (board[x, pointerNull] != null)
+                {
+                    pointerNull++;
+                    continue;
+                }
+                if (board[x, pointerPiece] == null)
+                {
+                    pointerPiece++;
+                    continue;
+                }
+                if (pointerNull >= pointerPiece)
+                {
+                    pointerPiece = pointerNull + 1;
+                    continue;
+                }
+                Piece piece = board[x, pointerPiece];
+
+                board[x, pointerNull] = piece;
+                board[x, pointerPiece] = null;
+
+                float moveDuration = dropDurationPerCell * (pointerPiece - pointerNull);
+                maxMoveDuration = Mathf.Max(maxMoveDuration, moveDuration);
+                StartCoroutine(MovePiece(piece, x, pointerNull, moveDuration));
+
+                pointerNull++;
+                pointerPiece++;
+            }
+
+            while (pointerNull < height &&  board[x, pointerNull] != null) pointerNull++;
+
+            int interval = height - pointerNull;
+            maxMoveDuration = Mathf.Max(maxMoveDuration, dropDurationPerCell * interval);
+            while (pointerNull < height)
+            {
+                CreateRandomPiece(x, pointerNull, interval);
+                pointerNull++;
             }
         }
 
-        Match();
+        yield return new WaitForSeconds(maxMoveDuration);
+    }
 
-        StartCoroutine(MergeMatchedPieces());
+    IEnumerator MatchingProcess()
+    {
+        if (isBusy) yield break;
+        isBusy = true;
+
+        while (Match())
+        {
+            yield return StartCoroutine(MergeMatchedPieces());
+            yield return StartCoroutine(DropPieces());
+        }
+
+        isBusy = false;
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        Init();
+
+        StartCoroutine(MatchingProcess());
     }
 
     // Update is called once per frame
