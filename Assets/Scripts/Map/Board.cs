@@ -71,13 +71,13 @@ public class Board : MonoBehaviour
 
         if (Cmp(a, b))
         {
+            a.size += b.size;
             parent[b.x, b.y] = a;
-            parent[b.x, b.y].size = a.size + b.size;
         }
         else
         {
+            b.size += a.size;
             parent[a.x, a.y] = b;
-            parent[a.x, a.y].size = a.size + b.size;
         }
     }
 
@@ -100,8 +100,20 @@ public class Board : MonoBehaviour
 
     void CreateRandomPiece(int x, int y, int interval)
     {
-        int level = UnityEngine.Random.Range(0, 4);
+        int level = UnityEngine.Random.Range(0, 3);
         CreatePiece(x, y, level, interval);
+    }
+
+    void Init()
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+
+                CreateRandomPiece(x, y, height);
+            }
+        }
     }
 
     bool Match()
@@ -184,10 +196,8 @@ public class Board : MonoBehaviour
     {
         Vector3 targetPos = grid.GetCellCenterWorld(new Vector3Int(x, y, 0));
         // 최소 이동 시간, 기획 필요
-        if (moveDuration < 0.001f)
-        {
-            moveDuration = 0.001f;
-        }
+        moveDuration = Mathf.Max(moveDuration, 0.001f);
+
         Vector3 startPos = piece.transform.position;
         float t = 0f;
 
@@ -228,7 +238,9 @@ public class Board : MonoBehaviour
             {
                 if (matchMask[x, y])
                 {
-                    if (x == parent[x, y].x && y == parent[x, y].y)
+                    PriorityNode root = Find(x, y);
+
+                    if (x == root.x && y == root.y)
                     {
                         int nextLevel = board[x, y].level + 1;
                         Destroy(board[x, y].gameObject);
@@ -242,12 +254,12 @@ public class Board : MonoBehaviour
                 }
             }
         }
-        yield return new WaitForSeconds(3f);
-        DropPieces();
     }
 
-    void DropPieces()
+    IEnumerator DropPieces()
     {
+        float maxMoveDuration = 0f;
+
         for (int x = 0; x < width; x++)
         {
             int pointerNull = 0;
@@ -276,7 +288,9 @@ public class Board : MonoBehaviour
                 board[x, pointerNull] = piece;
                 board[x, pointerPiece] = null;
 
-                StartCoroutine(MovePiece(piece, x, pointerNull, dropDurationPerCell * (pointerPiece - pointerNull)));
+                float moveDuration = dropDurationPerCell * (pointerPiece - pointerNull);
+                maxMoveDuration = Mathf.Max(maxMoveDuration, moveDuration);
+                StartCoroutine(MovePiece(piece, x, pointerNull, moveDuration));
 
                 pointerNull++;
                 pointerPiece++;
@@ -285,29 +299,37 @@ public class Board : MonoBehaviour
             while (pointerNull < height &&  board[x, pointerNull] != null) pointerNull++;
 
             int interval = height - pointerNull;
+            maxMoveDuration = Mathf.Max(maxMoveDuration, dropDurationPerCell * interval);
             while (pointerNull < height)
             {
                 CreateRandomPiece(x, pointerNull, interval);
                 pointerNull++;
             }
         }
+
+        yield return new WaitForSeconds(maxMoveDuration);
+    }
+
+    IEnumerator MatchingProcess()
+    {
+        if (isBusy) yield break;
+        isBusy = true;
+
+        while (Match())
+        {
+            yield return StartCoroutine(MergeMatchedPieces());
+            yield return StartCoroutine(DropPieces());
+        }
+
+        isBusy = false;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                
-                CreateRandomPiece(x, y, height);
-            }
-        }
+        Init();
 
-        Match();
-
-        StartCoroutine(MergeMatchedPieces());
+        StartCoroutine(MatchingProcess());
     }
 
     // Update is called once per frame
