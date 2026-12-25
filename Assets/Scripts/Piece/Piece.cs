@@ -5,7 +5,7 @@ public class Piece : MonoBehaviour
     public int level; // 기물 종류가 없어서 임시로 만든것 일단 이걸로 구분
     public SpriteRenderer sprRenderer;
 
-    public Color[] tempColor =
+    static public Color[] tempColor =
     {
         Color.red,                              // 빨강
         new Color(1f, 0.5f, 0f),               // 주황
