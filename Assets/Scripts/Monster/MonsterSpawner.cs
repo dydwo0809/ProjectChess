@@ -5,14 +5,17 @@ using UnityEngine;
 public class MonsterSpawner : MonoBehaviour
 {
     [SerializeField] Monster _monsterPrefab;
+    [SerializeField] Transform _spawnPoint;
     [SerializeField] Transform[] _waypoints;
-    [SerializeField] int _monsterCount = 10;
-    [SerializeField] float _spawnTime = 0.1f;
+    [SerializeField] int _monsterCount;
+    [SerializeField] float _spawnTime;
+    [SerializeField] int _groupSize;
+    [SerializeField] float _restTime;
 
     int _spawned = 0;
     Queue<Monster> _pool = new Queue<Monster>();
 
-    private void Start()
+    private void Start()  
     {
         StartCoroutine(SpawnRoutine());
     }
@@ -20,17 +23,23 @@ public class MonsterSpawner : MonoBehaviour
     IEnumerator SpawnRoutine()
     {
         WaitForSeconds wait = new WaitForSeconds(_spawnTime);
+        WaitForSeconds rest = new WaitForSeconds(_restTime);
 
         while (_spawned < _monsterCount)
         {
             SpawnMonster();
             yield return wait;
+            if(_spawned % _groupSize  == 0)
+            {
+                yield return rest;
+            }
         }
     }
 
     public void SpawnMonster()
     {
         Monster monster = GetMonster();
+        monster.transform.position = _spawnPoint.position;
         monster.Init(this, _waypoints);
         _spawned++;
     }

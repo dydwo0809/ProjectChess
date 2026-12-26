@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8288144499978405958}
-  - component: {fileID: 6229235947401755986}
+  - component: {fileID: 3082358454907018528}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -33,7 +33,7 @@ Transform:
   - {fileID: 3531153734745003459}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6229235947401755986
+--- !u!114 &3082358454907018528
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,10 +42,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 941106225054847306}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 73a626018a94ac04f83d2497b1234a1e, type: 3}
+  m_Script: {fileID: 11500000, guid: 926e9145a34688243a374b8af4eb7664, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Monster_Move
-  _speed: 5.5
+  m_EditorClassIdentifier: Assembly-CSharp::Monster
+  _speed: 2.5
+  _arriveDistance: 0.05
 --- !u!1 &4762821557950660805
 GameObject:
   m_ObjectHideFlags: 0
