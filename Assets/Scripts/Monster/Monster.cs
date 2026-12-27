@@ -4,16 +4,19 @@ public class Monster : MonoBehaviour
 {
     [SerializeField] float _speed = 2.5f;
     [SerializeField] float _arriveDistance = 0.05f;
+    [SerializeField] int _maxHp = 10;
 
     MonsterSpawner _spawner;
     Transform[] _waypoints;
     int _next;
+    int _hp;
 
     public void Init(MonsterSpawner spawner, Transform[] waypoints)
     {
         _spawner = spawner;
         _waypoints = waypoints;
         _next = 0;
+        _hp = _maxHp;
         
     }
 
@@ -22,14 +25,17 @@ public class Monster : MonoBehaviour
         Vector3 targetPos = _waypoints[_next].position;
         float step = _speed * Time.deltaTime;
 
-        transform.position = Vector3.MoveTowards(transform.position, targetPos, step);
-        float distance = Vector3.Distance(transform.position, targetPos);
+        Vector3 movePos = Vector3.MoveTowards(transform.position, targetPos, step);
+        transform.position = movePos;
+        float distance = Vector3.Distance(movePos, targetPos);
 
         if (distance > _arriveDistance)
-        {
+        {                 
             return;
         }
         _next++;
+
+        //TakeDamage(5); //위치 도착마다 5데미지 확인용
 
         if (_next >= _waypoints.Length)
         {
@@ -38,6 +44,26 @@ public class Monster : MonoBehaviour
     }
 
     void Arrive()
+    {
+        _spawner.ReturnMonster(this);
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (!gameObject.activeSelf)
+        {
+            return;
+        }
+
+        _hp -= damage;
+
+        if(_hp <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void Die()
     {
         _spawner.ReturnMonster(this);
     }
