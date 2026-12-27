@@ -246,7 +246,8 @@ public class Board : MonoBehaviour
 
                     if (x == root.x && y == root.y)
                     {
-                        int nextLevel = board[x, y].level + 1;
+                        //임시코드 기물 
+                        int nextLevel = Mathf.Min(6, board[x, y].level + 1);
                         Destroy(board[x, y].gameObject);
                         CreatePiece(x, y, nextLevel);
                     }
@@ -281,8 +282,7 @@ public class Board : MonoBehaviour
                 }
                 if (pointerNull >= pointerPiece)
                 {
-                    // 임시 코드, 나중에 기물 나오면 그거에 맞게 변경
-                    pointerPiece = Mathf.Min(6, pointerNull + 1);
+                    pointerPiece = pointerNull + 1;
                     continue;
                 }
                 Piece piece = board[x, pointerPiece];
@@ -318,6 +318,11 @@ public class Board : MonoBehaviour
         if (isBusy) yield break;
         isBusy = true;
 
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
+
         while (Match())
         {
             yield return StartCoroutine(CoMergeMatchedPieces());
@@ -330,11 +335,6 @@ public class Board : MonoBehaviour
     IEnumerator CoGameStart()
     {
         Init();
-
-        while (movingPieceCount > 0)
-        {
-            yield return null;
-        }
 
         yield return StartCoroutine(CoMatchingProcess());
     }
