@@ -172,7 +172,7 @@ MonoBehaviour:
   - {fileID: 349575829}
   _spawnTime: 0.1
   _groupSize: 5
-  _restTime: 3
+  _restTime: 1
 --- !u!1 &349575828
 GameObject:
   m_ObjectHideFlags: 0

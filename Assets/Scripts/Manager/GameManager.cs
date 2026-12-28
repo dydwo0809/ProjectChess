@@ -6,19 +6,13 @@ public class GameManager : MonoBehaviour
 
     public static GameManager Instance;
     [SerializeField] int _maxSwapCount = 30;
-
     [SerializeField] int _maxLife = 5;
-
     [SerializeField] MonsterSpawner _spawner;
-
     [SerializeField] int _firstMonsterCount = 20;
-
     [SerializeField] int _addMonsterCount = 10;
 
     int _swapCount;
-
     int _life;
-
     int _wave;
 
     Rect _startButton = new Rect(200, 160, 400, 60); //임시
@@ -57,8 +51,8 @@ public class GameManager : MonoBehaviour
     public void EndWave()
     {
         _wave++;
+        _swapCount = _maxSwapCount;
         _canStart = true; //임시
-
         //StartWave(); //강제 웨이브 시작 임시 
     }
 
@@ -66,6 +60,7 @@ public class GameManager : MonoBehaviour
     { //임시
         GUI.skin.box.fontSize = 40; //임시
         GUI.Box(new Rect(200, 20, 400, 60), "웨이브 : " + (_wave + 1)); //임시
+        GUI.Box(new Rect(200, 230, 400, 60), "기물 이동 횟수 : " + _swapCount); //임시
         if (_canStart) //임시
         { //임시
             GUI.Box(_startButton, "웨이브 시작"); //임시
