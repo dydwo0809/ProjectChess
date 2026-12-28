@@ -8,6 +8,7 @@ public class Monster : MonoBehaviour
 
     MonsterSpawner _spawner;
     Transform[] _waypoints;
+    Transform _transform;
     int _next;
     int _hp;
 
@@ -17,7 +18,7 @@ public class Monster : MonoBehaviour
         _waypoints = waypoints;
         _next = 0;
         _hp = _maxHp;
-        
+        _transform = transform;
     }
 
     public void Move()
@@ -25,8 +26,8 @@ public class Monster : MonoBehaviour
         Vector3 targetPos = _waypoints[_next].position;
         float step = _speed * Time.deltaTime;
 
-        Vector3 movePos = Vector3.MoveTowards(transform.position, targetPos, step);
-        transform.position = movePos;
+        Vector3 movePos = Vector3.MoveTowards(_transform.position, targetPos, step);
+        _transform.position = movePos;
         float distance = Vector3.Distance(movePos, targetPos);
 
         if (distance > _arriveDistance)
