@@ -7,33 +7,43 @@ public class MonsterSpawner : MonoBehaviour
     [SerializeField] Monster _monsterPrefab;
     [SerializeField] Transform _spawnPoint;
     [SerializeField] Transform[] _waypoints;
-    [SerializeField] int _monsterCount;
     [SerializeField] float _spawnTime;
     [SerializeField] int _groupSize;
     [SerializeField] float _restTime;
 
-    int _spawned = 0;
     Queue<Monster> _pool = new Queue<Monster>();
 
-    private void Start()  
+    int _alive;
+
+    public void StartSpawn(int count)  
     {
-        StartCoroutine(SpawnRoutine());
+        _alive = count;
+        StartCoroutine(SpawnRoutine(count));
     }
 
-    IEnumerator SpawnRoutine()
+    IEnumerator SpawnRoutine(int count)
     {
         WaitForSeconds wait = new WaitForSeconds(_spawnTime);
         WaitForSeconds rest = new WaitForSeconds(_restTime);
 
-        while (_spawned < _monsterCount)
+        int spawned = 0;
+
+        while (spawned < count)
         {
             SpawnMonster();
+            spawned++;
             yield return wait;
-            if(_spawned % _groupSize  == 0)
+            if(spawned % _groupSize  == 0)
             {
                 yield return rest;
             }
         }
+        while(_alive > 0)
+        {
+            yield return null;
+        }
+
+        GameManager.Instance.EndWave();
     }
 
     public void SpawnMonster()
@@ -41,7 +51,6 @@ public class MonsterSpawner : MonoBehaviour
         Monster monster = GetMonster();
         monster.transform.position = _spawnPoint.position;
         monster.Init(this, _waypoints);
-        _spawned++;
     }
 
     Monster GetMonster()
@@ -60,5 +69,12 @@ public class MonsterSpawner : MonoBehaviour
     {
         monster.gameObject.SetActive(false);
         _pool.Enqueue(monster);
+        _alive--;
     }
+
+    void OnGUI() //임시
+    { //임시
+        GUI.skin.box.fontSize = 40; //임시
+        GUI.Box(new Rect(200, 90, 400, 60), "남은 몬스터 : " + _alive); //임시
+    } //임시
 }

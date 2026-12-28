@@ -45,8 +45,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 926e9145a34688243a374b8af4eb7664, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster
-  _speed: 2.5
+  _speed: 10.5
   _arriveDistance: 0.05
+  _maxHp: 10
 --- !u!1 &4762821557950660805
 GameObject:
   m_ObjectHideFlags: 0
