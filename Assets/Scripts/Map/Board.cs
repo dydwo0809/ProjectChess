@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 
 public class Board : MonoBehaviour
@@ -26,6 +27,8 @@ public class Board : MonoBehaviour
     const int width = 8;
     const int height = 8;
 
+    Vector3 cellSize;
+
     Piece[,] board = new Piece[width, height];
 
     [SerializeField] Piece PiecePrefab;
@@ -49,6 +52,11 @@ public class Board : MonoBehaviour
     Vector3 dragStartPos;
     Vector3 dragStartCellCentorPos;
     Vector3 dragDir;
+
+    float minBoradX;
+    float maxBoradX;
+    float minBoradY;
+    float maxBoradY;
 
     [SerializeField] GameObject cellIndicator;
 
@@ -377,11 +385,24 @@ public class Board : MonoBehaviour
         isSwapping = false;
     }
 
+    Vector3 ClampBoard(Vector3 pos)
+    {
+        return new Vector3(Mathf.Clamp(pos.x, minBoradX, maxBoradX), Mathf.Clamp(pos.y, minBoradY, maxBoradY), 0);
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         cellIndicator.gameObject.SetActive(false);
+
+        minBoradX = grid.GetCellCenterWorld(new Vector3Int(0, 0, 0)).x;
+        minBoradY = grid.GetCellCenterWorld(new Vector3Int(0, 0, 0)).y;
+        maxBoradX = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).x;
+        maxBoradY = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).y;
+
         StartCoroutine(CoGameStart());
+
+        cellSize = grid.cellSize;
     }
 
     // Update is called once per frame
@@ -402,6 +423,7 @@ public class Board : MonoBehaviour
             selectedCell = gridPos;
             isDragging = true;
             dragStartPos = InputManager.Instance.MousePos;
+            board[selectedCell.x, selectedCell.y].sprRenderer.sortingOrder = 1;
             dragStartCellCentorPos = grid.GetCellCenterWorld(selectedCell);
         }
         if (InputManager.Instance.IsMousePressed)
@@ -410,19 +432,22 @@ public class Board : MonoBehaviour
             dragDir = currPos - dragStartPos;
             if (Mathf.Abs(dragDir.x) > Mathf.Abs(dragDir.y))
             {
-                dragDir = new Vector3(Mathf.Clamp(dragDir.x, -1, 1), 0, 0);
+                dragDir = new Vector3(Mathf.Clamp(dragDir.x, -cellSize.x, cellSize.x), 0, 0);
             }
             else
             {
-                dragDir = new Vector3(0, Mathf.Clamp(dragDir.y, -1, 1), 0);
+                dragDir = new Vector3(0, Mathf.Clamp(dragDir.y, -cellSize.y, cellSize.y), 0);
             }
-            board[selectedCell.x, selectedCell.y].transform.position = dragStartCellCentorPos + dragDir;
+            board[selectedCell.x, selectedCell.y].transform.position = ClampBoard(dragStartCellCentorPos + dragDir);
+
         }
         if (InputManager.Instance.IsMouseUp && isDragging)
         {
+            cellIndicator.gameObject.SetActive(false);
+            board[selectedCell.x, selectedCell.y].sprRenderer.sortingOrder = 0;
             isDragging = false;
 
-            Vector3Int dragEndPos = grid.WorldToCell(dragStartCellCentorPos + dragDir);
+            Vector3Int dragEndPos = grid.WorldToCell(ClampBoard(dragStartCellCentorPos + dragDir));
             if (selectedCell.x == dragEndPos.x &&  selectedCell.y == dragEndPos.y)
             {
                 board[selectedCell.x, selectedCell.y].transform.position = dragStartCellCentorPos;
