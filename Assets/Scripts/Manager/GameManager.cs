@@ -2,13 +2,22 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
+
+    public static GameManager Instance;
     [SerializeField] int _maxSwapCount = 30;
+
+    [SerializeField] int _maxLife = 5;
 
     int _swapCount;
 
-    void Start()
+    int _life;
+
+    void Awake()
     {
+        Instance = this;
         _swapCount = _maxSwapCount;
+
+        _life = _maxLife;
     }
 
     public bool UseSwap()
@@ -20,5 +29,17 @@ public class GameManager : MonoBehaviour
 
         _swapCount--;
         return true;
+    }
+
+    public void LoseLife()
+    {
+
+        if (_life <= 0)
+        {
+            return;
+        }
+        _life--;
+
+        Debug.Log(_life);
     }
 }

@@ -46,6 +46,7 @@ public class Monster : MonoBehaviour
 
     void Arrive()
     {
+        GameManager.Instance.LoseLife();
         _spawner.ReturnMonster(this);
     }
 
