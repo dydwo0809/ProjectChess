@@ -42,6 +42,7 @@ public class Board : MonoBehaviour
 
     float dropDurationPerCell = 0.1f;
     float swapDuration = 0.1f;
+    float mergeDuration = 0.3f;
 
     int movingPieceCount = 0;
 
@@ -241,23 +242,22 @@ public class Board : MonoBehaviour
         movingPieceCount--;
     }
 
+    IEnumerator CoConsumePiece(int x, int y, PriorityNode root, float duration)
+    {
+        board[x, y].sprRenderer.sortingOrder = -1;
+        Color color = board[x, y].sprRenderer.color;
+        color.a = 0.5f;
+        board[x, y].sprRenderer.color = color;
+        yield return StartCoroutine(CoMovePiece(board[x, y], root.x, root.y, duration));
+        Destroy(board[x, y].gameObject);
+        board[x, y] = null;
+    }
+
     IEnumerator CoMergeMatchedPieces()
     {
-        // 임시 코드
-        // 매치 된 애들 삭제하기 전에 알파값을 0.5로 변경 후 3초 대기
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                if (matchMask[x, y])
-                {
-                    Color color = board[x, y].sprRenderer.color;
-                    color.a = 0.5f;
-                    board[x, y].sprRenderer.color = color;
-                }
-            }
-        }
-        yield return new WaitForSeconds(1f);
+        // 바로 머지되면 어색해서 넣어둔 잠깐의 대기 시간
+        // 나중에 매치시 잠깐 깜빡인다거나 하는거 추가하면 변경
+        yield return new WaitForSeconds(0.5f);
 
         for (int x = 0; x < width; x++)
         {
@@ -269,18 +269,18 @@ public class Board : MonoBehaviour
 
                     if (x == root.x && y == root.y)
                     {
-                        //임시코드 기물 
-                        int nextLevel = Mathf.Min(6, board[x, y].level + 1);
-                        Destroy(board[x, y].gameObject);
-                        CreatePiece(x, y, nextLevel);
+                        board[x, y].Upgrade();
                     }
                     else
                     {
-                        Destroy(board[x, y].gameObject);
-                        board[x, y] = null;
+                        StartCoroutine(CoConsumePiece(x, y, root, mergeDuration));
                     }
                 }
             }
+        }
+        while (movingPieceCount > 0)
+        {
+            yield return null;
         }
     }
 

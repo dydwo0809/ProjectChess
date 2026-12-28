@@ -22,6 +22,12 @@ public class Piece : MonoBehaviour
         sprRenderer.color = tempColor[level];
     }
 
+    public void Upgrade()
+    {
+        level++;
+        SetColor(level);
+    }
+
     void Awake()
     {
         sprRenderer = GetComponent<SpriteRenderer>();
