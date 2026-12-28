@@ -41,6 +41,8 @@ public class Board : MonoBehaviour
 
     int movingPieceCount = 0;
 
+    [SerializeField] GameObject cellIndicator;
+
     void ResetParent()
     {
         for (int x = 0; x < width; x++)
@@ -342,12 +344,24 @@ public class Board : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        cellIndicator.gameObject.SetActive(false);
         StartCoroutine(CoGameStart());
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (isBusy) return;
 
+        cellIndicator.gameObject.SetActive(true);
+        Vector3Int gridPos = grid.WorldToCell(InputManager.Instance.MousePos);
+        gridPos.z = 0;
+
+        if (gridPos.x < 0 || gridPos.x >= width || gridPos.y < 0 || gridPos.y >= height)
+        {
+            cellIndicator.gameObject.SetActive(false);
+            return;
+        }
+        cellIndicator.transform.position = grid.GetCellCenterWorld(gridPos);
     }
 }
