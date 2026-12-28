@@ -8,6 +8,11 @@ public class InputManager : MonoBehaviour
     [SerializeField] Camera camera;
 
     public Vector3 MousePos {  get; private set; }
+
+    public bool IsMouseDown { get; private set; }
+    public bool IsMouseUp { get; private set; }
+    public bool IsMousePressed { get; private set; }
+
     //public LayerMask BoardMask;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -31,10 +36,14 @@ public class InputManager : MonoBehaviour
     {
         Mouse mouse = Mouse.current;
 
-        if (mouse != null)
-        {
-            Vector3 ScreenPos = mouse.position.ReadValue();
-            MousePos = camera.ScreenToWorldPoint(ScreenPos);
-        }
+        if (mouse == null) return;
+
+        IsMouseDown = mouse.leftButton.wasPressedThisFrame;
+        IsMouseUp = mouse.leftButton.wasReleasedThisFrame;
+        IsMousePressed = mouse.leftButton.isPressed;
+
+        Vector3 screenPos = mouse.position.ReadValue();
+        screenPos.z = -camera.transform.position.z;
+        MousePos = camera.ScreenToWorldPoint(screenPos);
     }
 }
