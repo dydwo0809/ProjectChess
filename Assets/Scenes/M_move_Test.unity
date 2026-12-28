@@ -170,10 +170,9 @@ MonoBehaviour:
   - {fileID: 1854595410}
   - {fileID: 1507215926}
   - {fileID: 349575829}
-  _monsterCount: 100
   _spawnTime: 0.1
-  _groupSize: 30
-  _restTime: 5
+  _groupSize: 5
+  _restTime: 3
 --- !u!1 &349575828
 GameObject:
   m_ObjectHideFlags: 0
@@ -448,6 +447,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _maxSwapCount: 30
   _maxLife: 5
+  _spawner: {fileID: 36607787}
+  _firstMonsterCount: 20
+  _addMonsterCount: 10
 --- !u!1 &1459092711
 GameObject:
   m_ObjectHideFlags: 0
