@@ -35,13 +35,27 @@ public class Board : MonoBehaviour
 
     PriorityNode[,] parent = new PriorityNode[width, height]; // 나중에 여기 마지막 이동에 대한 정보도 넣어야함
 
-    bool isBusy = false;
+    bool isAutoProcessing = false;
+    bool isSwapping = false;
 
     float dropDurationPerCell = 0.1f;
+    float swapDuration = 0.1f;
 
     int movingPieceCount = 0;
 
+    Vector3Int selectedCell;
+    bool isDragging = false;
+
+    Vector3 dragStartPos;
+    Vector3 dragStartCellCentorPos;
+    Vector3 dragDir;
+
     [SerializeField] GameObject cellIndicator;
+
+    bool CheckBoardRange(int x, int y)
+    {
+        return (0 <= x && x < width) && (0 <= y && y < height);
+    }
 
     void ResetParent()
     {
@@ -317,8 +331,8 @@ public class Board : MonoBehaviour
 
     IEnumerator CoMatchingProcess()
     {
-        if (isBusy) yield break;
-        isBusy = true;
+        if (isAutoProcessing) yield break;
+        isAutoProcessing = true;
 
         while (movingPieceCount > 0)
         {
@@ -331,7 +345,7 @@ public class Board : MonoBehaviour
             yield return StartCoroutine(CoDropPieces());
         }
 
-        isBusy = false;
+        isAutoProcessing = false;
     }
 
     IEnumerator CoGameStart()
@@ -339,6 +353,28 @@ public class Board : MonoBehaviour
         Init();
 
         yield return StartCoroutine(CoMatchingProcess());
+    }
+
+    IEnumerator CoSwapPiece(int x1, int y1, int x2, int y2)
+    {
+        if (isSwapping) yield break;
+        isSwapping = true;
+
+        Piece temp = board[x1, y1];
+        board[x1, y1] = board[x2, y2];
+        board[x2, y2] = temp;
+
+        StartCoroutine(CoMovePiece(board[x1, y1], x1, y1, swapDuration));
+        StartCoroutine(CoMovePiece(board[x2, y2], x2, y2, swapDuration));
+
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
+
+        yield return StartCoroutine(CoMatchingProcess());
+
+        isSwapping = false;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -351,17 +387,50 @@ public class Board : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (isBusy) return;
+        if (isAutoProcessing || isAutoProcessing) return;
 
-        cellIndicator.gameObject.SetActive(true);
         Vector3Int gridPos = grid.WorldToCell(InputManager.Instance.MousePos);
-        gridPos.z = 0;
+        cellIndicator.gameObject.SetActive(CheckBoardRange(gridPos.x, gridPos.y));
 
-        if (gridPos.x < 0 || gridPos.x >= width || gridPos.y < 0 || gridPos.y >= height)
+        if (CheckBoardRange(gridPos.x, gridPos.y) && !InputManager.Instance.IsMousePressed)
         {
-            cellIndicator.gameObject.SetActive(false);
-            return;
+            cellIndicator.transform.position = grid.GetCellCenterWorld(gridPos);
         }
-        cellIndicator.transform.position = grid.GetCellCenterWorld(gridPos);
+        
+        if (InputManager.Instance.IsMouseDown)
+        {
+            selectedCell = gridPos;
+            isDragging = true;
+            dragStartPos = InputManager.Instance.MousePos;
+            dragStartCellCentorPos = grid.GetCellCenterWorld(selectedCell);
+        }
+        if (InputManager.Instance.IsMousePressed)
+        {
+            Vector3 currPos = InputManager.Instance.MousePos;
+            dragDir = currPos - dragStartPos;
+            if (Mathf.Abs(dragDir.x) > Mathf.Abs(dragDir.y))
+            {
+                dragDir = new Vector3(Mathf.Clamp(dragDir.x, -1, 1), 0, 0);
+            }
+            else
+            {
+                dragDir = new Vector3(0, Mathf.Clamp(dragDir.y, -1, 1), 0);
+            }
+            board[selectedCell.x, selectedCell.y].transform.position = dragStartCellCentorPos + dragDir;
+        }
+        if (InputManager.Instance.IsMouseUp && isDragging)
+        {
+            isDragging = false;
+
+            Vector3Int dragEndPos = grid.WorldToCell(dragStartCellCentorPos + dragDir);
+            if (selectedCell.x == dragEndPos.x &&  selectedCell.y == dragEndPos.y)
+            {
+                board[selectedCell.x, selectedCell.y].transform.position = dragStartCellCentorPos;
+            }
+            else 
+            {
+                StartCoroutine(CoSwapPiece(selectedCell.x, selectedCell.y, dragEndPos.x, dragEndPos.y));
+            }
+        }
     }
 }
