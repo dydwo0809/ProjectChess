@@ -3,34 +3,70 @@ using UnityEngine;
 public class Monster : MonoBehaviour
 {
     [SerializeField] float _speed = 2.5f;
+    [SerializeField] float _arriveDistance = 0.05f;
+    [SerializeField] int _maxHp = 10;
+
+    MonsterSpawner _spawner;
     Transform[] _waypoints;
-
+    Transform _transform;
     int _next;
+    int _hp;
 
-
-    public void Init(Transform[] waypoints)
+    public void Init(MonsterSpawner spawner, Transform[] waypoints)
     {
+        _spawner = spawner;
         _waypoints = waypoints;
-        _next = 0; //
-        transform.position = _waypoints[0].position;
-        
+        _next = 0;
+        _hp = _maxHp;
+        _transform = transform;
     }
-  
+
     public void Move()
     {
-        if (_next >= _waypoints.Length) //½ºÆù°ú ÀÌµ¿ÀÇ Â÷ÀÌ°¡ ¾øÀ½ ½ºÆù µû·Î ÀÌµ¿ µû·Î 
+        Vector3 targetPos = _waypoints[_next].position;
+        float step = _speed * Time.deltaTime;
+
+        Vector3 movePos = Vector3.MoveTowards(_transform.position, targetPos, step);
+        _transform.position = movePos;
+        float distance = Vector3.Distance(movePos, targetPos);
+
+        if (distance > _arriveDistance)
+        {                 
+            return;
+        }
+        _next++;
+
+        //TakeDamage(5); //ìœ„ì¹˜ ë„ì°©ë§ˆë‹¤ 5ë°ë¯¸ì§€ í™•ì¸ìš©
+
+        if (_next >= _waypoints.Length)
         {
-            gameObject.SetActive(false);
+            Arrive();
+        }
+    }
+
+    void Arrive()
+    {
+        _spawner.ReturnMonster(this);
+    }
+
+    public void TakeDamage(int damage)
+    {
+        if (!gameObject.activeSelf)
+        {
             return;
         }
 
-        Vector3 target = _waypoints[_next].position;
-        transform.position = Vector3.MoveTowards(transform.position, target, _speed * Time.deltaTime);
+        _hp -= damage;
 
-        if (transform.position == target)
+        if(_hp <= 0)
         {
-            _next++;
+            Die();
         }
+    }
+
+    public void Die()
+    {
+        _spawner.ReturnMonster(this);
     }
 
     void Update()
