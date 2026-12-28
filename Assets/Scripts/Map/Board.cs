@@ -26,6 +26,8 @@ public class Board : MonoBehaviour
     const int width = 8;
     const int height = 8;
 
+    Vector3 cellSize;
+
     Piece[,] board = new Piece[width, height];
 
     [SerializeField] Piece PiecePrefab;
@@ -35,13 +37,33 @@ public class Board : MonoBehaviour
 
     PriorityNode[,] parent = new PriorityNode[width, height]; // 나중에 여기 마지막 이동에 대한 정보도 넣어야함
 
-    bool isBusy = false;
+    bool isAutoProcessing = false;
+    bool isSwapping = false;
 
     float dropDurationPerCell = 0.1f;
+    float swapDuration = 0.1f;
+    float mergeDuration = 0.3f;
 
     int movingPieceCount = 0;
 
+    Vector3Int selectedCell;
+    bool isDragging = false;
+
+    Vector3 dragStartPos;
+    Vector3 dragStartCellCenterPos;
+    Vector3 dragOffset;
+
+    float minBoardX;
+    float maxBoardX;
+    float minBoardY;
+    float maxBoardY;
+
     [SerializeField] GameObject cellIndicator;
+
+    bool CheckBoardRange(int x, int y)
+    {
+        return (0 <= x && x < width) && (0 <= y && y < height);
+    }
 
     void ResetParent()
     {
@@ -220,23 +242,22 @@ public class Board : MonoBehaviour
         movingPieceCount--;
     }
 
+    IEnumerator CoConsumePiece(int x, int y, PriorityNode root, float duration)
+    {
+        board[x, y].sprRenderer.sortingOrder = -1;
+        Color color = board[x, y].sprRenderer.color;
+        color.a = 0.5f;
+        board[x, y].sprRenderer.color = color;
+        yield return StartCoroutine(CoMovePiece(board[x, y], root.x, root.y, duration));
+        Destroy(board[x, y].gameObject);
+        board[x, y] = null;
+    }
+
     IEnumerator CoMergeMatchedPieces()
     {
-        // 임시 코드
-        // 매치 된 애들 삭제하기 전에 알파값을 0.5로 변경 후 3초 대기
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < height; y++)
-            {
-                if (matchMask[x, y])
-                {
-                    Color color = board[x, y].sprRenderer.color;
-                    color.a = 0.5f;
-                    board[x, y].sprRenderer.color = color;
-                }
-            }
-        }
-        yield return new WaitForSeconds(1f);
+        // 바로 머지되면 어색해서 넣어둔 잠깐의 대기 시간
+        // 나중에 매치시 잠깐 깜빡인다거나 하는거 추가하면 변경
+        yield return new WaitForSeconds(0.5f);
 
         for (int x = 0; x < width; x++)
         {
@@ -248,18 +269,18 @@ public class Board : MonoBehaviour
 
                     if (x == root.x && y == root.y)
                     {
-                        //임시코드 기물 
-                        int nextLevel = Mathf.Min(6, board[x, y].level + 1);
-                        Destroy(board[x, y].gameObject);
-                        CreatePiece(x, y, nextLevel);
+                        board[x, y].Upgrade();
                     }
                     else
                     {
-                        Destroy(board[x, y].gameObject);
-                        board[x, y] = null;
+                        StartCoroutine(CoConsumePiece(x, y, root, mergeDuration));
                     }
                 }
             }
+        }
+        while (movingPieceCount > 0)
+        {
+            yield return null;
         }
     }
 
@@ -317,8 +338,8 @@ public class Board : MonoBehaviour
 
     IEnumerator CoMatchingProcess()
     {
-        if (isBusy) yield break;
-        isBusy = true;
+        if (isAutoProcessing) yield break;
+        isAutoProcessing = true;
 
         while (movingPieceCount > 0)
         {
@@ -331,7 +352,7 @@ public class Board : MonoBehaviour
             yield return StartCoroutine(CoDropPieces());
         }
 
-        isBusy = false;
+        isAutoProcessing = false;
     }
 
     IEnumerator CoGameStart()
@@ -341,27 +362,103 @@ public class Board : MonoBehaviour
         yield return StartCoroutine(CoMatchingProcess());
     }
 
+    // 매치 되는거 없어도 스왑 가능
+    IEnumerator CoSwapPiece(int x1, int y1, int x2, int y2)
+    {
+        if (isSwapping) yield break;
+        isSwapping = true;
+
+        Piece temp = board[x1, y1];
+        board[x1, y1] = board[x2, y2];
+        board[x2, y2] = temp;
+
+        StartCoroutine(CoMovePiece(board[x1, y1], x1, y1, swapDuration));
+        StartCoroutine(CoMovePiece(board[x2, y2], x2, y2, swapDuration));
+
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
+
+        yield return StartCoroutine(CoMatchingProcess());
+
+        isSwapping = false;
+    }
+
+    Vector3 ClampBoard(Vector3 pos)
+    {
+        return new Vector3(Mathf.Clamp(pos.x, minBoardX, maxBoardX), Mathf.Clamp(pos.y, minBoardY, maxBoardY), 0);
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         cellIndicator.gameObject.SetActive(false);
+
+        minBoardX = grid.GetCellCenterWorld(new Vector3Int(0, 0, 0)).x;
+        minBoardY = grid.GetCellCenterWorld(new Vector3Int(0, 0, 0)).y;
+        maxBoardX = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).x;
+        maxBoardY = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).y;
+
         StartCoroutine(CoGameStart());
+
+        cellSize = grid.cellSize;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (isBusy) return;
+        if (isAutoProcessing || isSwapping) return;
 
-        cellIndicator.gameObject.SetActive(true);
         Vector3Int gridPos = grid.WorldToCell(InputManager.Instance.MousePos);
-        gridPos.z = 0;
+        cellIndicator.gameObject.SetActive(CheckBoardRange(gridPos.x, gridPos.y));
 
-        if (gridPos.x < 0 || gridPos.x >= width || gridPos.y < 0 || gridPos.y >= height)
+        if (CheckBoardRange(gridPos.x, gridPos.y) && !InputManager.Instance.IsMousePressed)
+        {
+            cellIndicator.transform.position = grid.GetCellCenterWorld(gridPos);
+        }
+        
+        if (InputManager.Instance.IsMouseDown)
+        {
+            if (!CheckBoardRange(gridPos.x, gridPos.y))
+                return;
+
+            selectedCell = gridPos;
+            isDragging = true;
+            dragStartPos = InputManager.Instance.MousePos;
+            board[selectedCell.x, selectedCell.y].sprRenderer.sortingOrder = 1;
+            dragStartCellCenterPos = grid.GetCellCenterWorld(selectedCell);
+        }
+        if (InputManager.Instance.IsMousePressed && isDragging)
+        {
+            Vector3 currPos = InputManager.Instance.MousePos;
+            dragOffset = currPos - dragStartPos;
+            if (Mathf.Abs(dragOffset.x) > Mathf.Abs(dragOffset.y))
+            {
+                dragOffset = new Vector3(Mathf.Clamp(dragOffset.x, -cellSize.x, cellSize.x), 0, 0);
+            }
+            else
+            {
+                dragOffset = new Vector3(0, Mathf.Clamp(dragOffset.y, -cellSize.y, cellSize.y), 0);
+            }
+            board[selectedCell.x, selectedCell.y].transform.position = ClampBoard(dragStartCellCenterPos + dragOffset);
+
+        }
+        if (InputManager.Instance.IsMouseUp && isDragging)
         {
             cellIndicator.gameObject.SetActive(false);
-            return;
+            board[selectedCell.x, selectedCell.y].sprRenderer.sortingOrder = 0;
+            isDragging = false;
+
+            Vector3Int dragEndPos = grid.WorldToCell(ClampBoard(dragStartCellCenterPos + dragOffset));
+            if (selectedCell.x == dragEndPos.x &&  selectedCell.y == dragEndPos.y)
+            {
+                board[selectedCell.x, selectedCell.y].transform.position = dragStartCellCenterPos;
+            }
+            else 
+            {
+                StartCoroutine(CoSwapPiece(selectedCell.x, selectedCell.y, dragEndPos.x, dragEndPos.y));
+            }
         }
-        cellIndicator.transform.position = grid.GetCellCenterWorld(gridPos);
     }
 }
