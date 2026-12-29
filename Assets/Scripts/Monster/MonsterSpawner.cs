@@ -65,7 +65,7 @@ public class MonsterSpawner : MonoBehaviour
         return Instantiate(_monsterPrefab);
     }
 
-    public void ReturnMonster(Monster monster)
+    public void ReturnMonster(Monster monster)   
     {
         monster.gameObject.SetActive(false);
         _pool.Enqueue(monster);
