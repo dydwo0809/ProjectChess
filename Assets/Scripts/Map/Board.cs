@@ -31,6 +31,8 @@ public class Board : MonoBehaviour
     Piece[,] board = new Piece[width, height];
 
     [SerializeField] Piece PiecePrefab;
+    [SerializeField] GameObject BlackCellPrefab;
+    [SerializeField] GameObject WhiteCellPrefab;
 
     int[] consecutiveCounts = new int[Mathf.Max(width, height)];
     bool[,] matchMask = new bool[width, height];
@@ -116,6 +118,36 @@ public class Board : MonoBehaviour
         return a.x < b.x;
     }
 
+    void SetBackgroundCell(int x, int y)
+    {
+        Vector3Int cell = new Vector3Int(x, y, 0);
+
+        Vector3 pos = grid.GetCellCenterWorld(cell);
+
+        GameObject obj;
+        if ((x + y) % 2 == 0)
+        {
+            obj = Instantiate(WhiteCellPrefab, pos, Quaternion.identity, transform); // 부모 오브젝트 따로 만들어야함
+        }
+        else
+        {
+            obj = Instantiate(BlackCellPrefab, pos, Quaternion.identity, transform); // 부모 오브젝트 따로 만들어야함
+        }
+        SpriteRenderer spr = obj.GetComponent<SpriteRenderer>();
+        spr.sortingOrder = -1;
+    }
+
+    void CreatBackgroundCell()
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int  y = 0; y < height; y++)
+            {
+                SetBackgroundCell(x, y);
+            }
+        }
+    }
+
     void CreatePiece(int x, int y, int level, int interval = 0)
     {
         Vector3Int cell = new Vector3Int(x, y + interval, 0);
@@ -135,6 +167,8 @@ public class Board : MonoBehaviour
 
     void Init()
     {
+        CreatBackgroundCell();
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
