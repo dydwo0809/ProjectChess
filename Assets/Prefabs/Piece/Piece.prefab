@@ -104,5 +104,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ba592e10c6da9a40bf1e25c71554032, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Piece
-  level: 0
+  Tier: 0
+  AttackDamage: 0
+  AttackSpeed: 0
+  RequiredAttackCount: 0
   sprRenderer: {fileID: 0}

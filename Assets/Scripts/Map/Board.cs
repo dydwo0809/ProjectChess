@@ -30,7 +30,7 @@ public class Board : MonoBehaviour
 
     Piece[,] board = new Piece[width, height];
 
-    [SerializeField] Piece PiecePrefab;
+    [SerializeField] Piece[] PiecePrefabs;
     [SerializeField] GameObject BlackCellPrefab;
     [SerializeField] GameObject WhiteCellPrefab;
 
@@ -65,6 +65,13 @@ public class Board : MonoBehaviour
     bool CheckBoardRange(int x, int y)
     {
         return (0 <= x && x < width) && (0 <= y && y < height);
+    }
+
+    bool CanMerge(Piece p1, Piece p2)
+    {
+        if (p1.Tier == Piece.maxTier || p2.Tier == Piece.maxTier) return false;
+
+        return p1.Type == p2.Type && p1.Tier == p2.Tier;
     }
 
     void ResetParent()
@@ -148,21 +155,21 @@ public class Board : MonoBehaviour
         }
     }
 
-    void CreatePiece(int x, int y, int level, int interval = 0)
+    void CreatePiece(int x, int y, int type, int interval = 0)
     {
         Vector3Int cell = new Vector3Int(x, y + interval, 0);
 
         Vector3 pos = grid.GetCellCenterWorld(cell);
 
-        board[x, y] = Instantiate(PiecePrefab, pos, Quaternion.identity, transform);
+        board[x, y] = Instantiate(PiecePrefabs[type], pos, Quaternion.identity, transform);
+        board[x, y].SetColor(0);
         StartCoroutine(CoMovePiece(board[x, y], x, y, dropDurationPerCell * interval));
-        board[x, y].SetColor(level);
     }
 
     void CreateRandomPiece(int x, int y, int interval)
     {
-        int level = UnityEngine.Random.Range(0, 3);
-        CreatePiece(x, y, level, interval);
+        int type = UnityEngine.Random.Range(0, 6); // 지금은 킹도 임의 생성, 나중엔 하나만 생성
+        CreatePiece(x, y, type, interval);
     }
 
     void Init()
@@ -191,7 +198,7 @@ public class Board : MonoBehaviour
             Array.Fill(consecutiveCounts, 1); // 1로 초기화
             for (int y = 1; y < height; y++)
             {
-                if (board[x, y].level == board[x, y - 1].level)
+                if (CanMerge(board[x, y], board[x, y - 1]))
                 {
                     consecutiveCounts[y] = consecutiveCounts[y - 1] + 1;
                 }
@@ -225,7 +232,7 @@ public class Board : MonoBehaviour
             Array.Fill(consecutiveCounts, 1); // 1로 초기화
             for (int x = 1; x < width; x++)
             {
-                if (board[x, y].level == board[x - 1, y].level)
+                if (CanMerge(board[x, y], board[x - 1, y]))
                 {
                     consecutiveCounts[x] = consecutiveCounts[x - 1] + 1;
                 }

@@ -911,7 +911,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Board
   grid: {fileID: 1090113758}
-  PiecePrefab: {fileID: 9088115951177517763, guid: 0b08023793894994bb7ef5c919baef9d, type: 3}
+  PiecePrefabs:
+  - {fileID: 147531098665228950, guid: be04fd9e25e252e46bae5804e6eed303, type: 3}
+  - {fileID: 3830454710982669503, guid: afda7ae5e974dd64fa41fe2b978ca266, type: 3}
+  - {fileID: 5225140487835618598, guid: c81dfd118e88a41428da7e502ac9e66f, type: 3}
+  - {fileID: 7069778869450294476, guid: 951a6be0ee5fe16448873e4614948327, type: 3}
+  - {fileID: 1050967001974206150, guid: e05c1453717e1c043b3765aad4ee3d6f, type: 3}
+  - {fileID: 3830454710982669503, guid: afda7ae5e974dd64fa41fe2b978ca266, type: 3}
   BlackCellPrefab: {fileID: 7847915952495235388, guid: 1b0733d58f4a88d4bb353a1b64e5f6b5, type: 3}
   WhiteCellPrefab: {fileID: 4329480657029623076, guid: be779d0915961da4798433ba6c78fcdc, type: 3}
   cellIndicator: {fileID: 1480526473}
