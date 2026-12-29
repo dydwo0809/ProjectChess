@@ -148,11 +148,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69bb50cf3713883429678177ead905e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  _maxSwapCount: 30
+  _baseSwapCount: 30
   _maxLife: 5
   _spawner: {fileID: 790474166}
   _firstMonsterCount: 20
   _addMonsterCount: 10
+  _maxWave: 2
 --- !u!4 &159792919
 Transform:
   m_ObjectHideFlags: 0
@@ -897,7 +898,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1090113757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -911,7 +912,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Board
   grid: {fileID: 1090113758}
-  PiecePrefab: {fileID: 9088115951177517763, guid: 0b08023793894994bb7ef5c919baef9d, type: 3}
+  PiecePrefabs: []
+  ChessBoard: {fileID: 0}
+  BlackCellPrefab: {fileID: 0}
+  WhiteCellPrefab: {fileID: 0}
   cellIndicator: {fileID: 1480526473}
 --- !u!156049354 &1090113758
 Grid:
