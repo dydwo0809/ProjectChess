@@ -2,35 +2,50 @@ using UnityEngine;
 
 public class Piece : MonoBehaviour
 {
-    public int level; // 기물 종류가 없어서 임시로 만든것 일단 이걸로 구분
+    public enum PieceType
+    {
+        Pawn,
+        Knight,
+        Bishop,
+        Rook,
+        Queen,
+        King,
+        Max
+    }
+
+    public PieceType Type { get; protected set; } // 자식은 변경 가능
+    public int Tier;
+    public static int maxTier = 3;
+
+    public int AttackDamage;
+    public float AttackSpeed;
+    public int RequiredAttackCount;
+
     public SpriteRenderer sprRenderer;
 
     static public Color[] tempColor =
     {
-        Color.red,                              // 빨강
-        new Color(1f, 0.5f, 0f),               // 주황
-        Color.yellow,                           // 노랑
-        Color.green,                            // 초록
-        Color.blue,                             // 파랑
-        new Color(0.29f, 0f, 0.51f),            // 남색
-        new Color(0.56f, 0f, 1f)                // 보라
+         Color.red,                       // Tier 1 - 빨강
+        new Color(1f, 0.5f, 0f),        // Tier 2 - 주황
+        new Color(0.1f, 0.8f, 0.2f),   // Tier 3 - 초록
+        Color.blue                       // Tier 4 - 파랑
     };
 
-    public void SetColor(int colorNum)
+    public void SetColor(int tier)
     {
-        level = colorNum;
-        sprRenderer.color = tempColor[level];
+        sprRenderer.color = tempColor[tier];
     }
 
     public void Upgrade()
     {
-        level++;
-        SetColor(level);
+        Tier++;
+       SetColor(Tier);
     }
 
-    void Awake()
+    protected virtual void Awake()
     {
         sprRenderer = GetComponent<SpriteRenderer>();
+        Tier = 0;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
