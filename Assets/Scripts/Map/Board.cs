@@ -31,6 +31,7 @@ public class Board : MonoBehaviour
     Piece[,] board = new Piece[width, height];
 
     [SerializeField] Piece PiecePrefab;
+    [SerializeField] Transform ChessBoard;
     [SerializeField] GameObject BlackCellPrefab;
     [SerializeField] GameObject WhiteCellPrefab;
 
@@ -127,11 +128,11 @@ public class Board : MonoBehaviour
         GameObject obj;
         if ((x + y) % 2 == 0)
         {
-            obj = Instantiate(WhiteCellPrefab, pos, Quaternion.identity, transform); // 부모 오브젝트 따로 만들어야함
+            obj = Instantiate(WhiteCellPrefab, pos, Quaternion.identity, ChessBoard);
         }
         else
         {
-            obj = Instantiate(BlackCellPrefab, pos, Quaternion.identity, transform); // 부모 오브젝트 따로 만들어야함
+            obj = Instantiate(BlackCellPrefab, pos, Quaternion.identity, ChessBoard);
         }
         SpriteRenderer spr = obj.GetComponent<SpriteRenderer>();
         spr.sortingOrder = -1;
