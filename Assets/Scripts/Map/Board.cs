@@ -9,15 +9,15 @@ public class Board : MonoBehaviour
     {
         public int x;
         public int y;
-        public int size; // ÁıÇÕ¿¡ Æ÷ÇÔµÈ ¿ø¼Ò ¼ö(³ª + ÀÚ½Ä³ëµå)
-        // ³ªÁß¿¡ ¿©±â ¸¶Áö¸· ÀÌµ¿¿¡ ´ëÇÑ Á¤º¸µµ ³Ö¾î¾ßÇÔ
+        public int size; // ì§‘í•©ì— í¬í•¨ëœ ì›ì†Œ ìˆ˜(ë‚˜ + ìì‹ë…¸ë“œ)
+        // ë‚˜ì¤‘ì— ì—¬ê¸° ë§ˆì§€ë§‰ ì´ë™ì— ëŒ€í•œ ì •ë³´ë„ ë„£ì–´ì•¼í•¨
 
         public PriorityNode(int x, int y)
         {
             this.x = x;
             this.y = y;
             size = 1;
-            // ³ªÁß¿¡ ¿©±â ¸¶Áö¸· ÀÌµ¿¿¡ ´ëÇÑ Á¤º¸µµ ³Ö¾î¾ßÇÔ
+            // ë‚˜ì¤‘ì— ì—¬ê¸° ë§ˆì§€ë§‰ ì´ë™ì— ëŒ€í•œ ì •ë³´ë„ ë„£ì–´ì•¼í•¨
         }
     }
 
@@ -37,7 +37,7 @@ public class Board : MonoBehaviour
     int[] consecutiveCounts = new int[Mathf.Max(width, height)];
     bool[,] matchMask = new bool[width, height];
 
-    PriorityNode[,] parent = new PriorityNode[width, height]; // ³ªÁß¿¡ ¿©±â ¸¶Áö¸· ÀÌµ¿¿¡ ´ëÇÑ Á¤º¸µµ ³Ö¾î¾ßÇÔ
+    PriorityNode[,] parent = new PriorityNode[width, height]; // ë‚˜ì¤‘ì— ì—¬ê¸° ë§ˆì§€ë§‰ ì´ë™ì— ëŒ€í•œ ì •ë³´ë„ ë„£ì–´ì•¼í•¨
 
     bool isAutoProcessing = false;
     bool isSwapping = false;
@@ -80,14 +80,14 @@ public class Board : MonoBehaviour
         {
             for (int y = 0; y < height; y++)
             {
-                parent[x, y] = new PriorityNode(x, y); // ³ªÁß¿¡ ¿©±â ¸¶Áö¸· ÀÌµ¿¿¡ ´ëÇÑ Á¤º¸µµ ³Ö¾î¾ßÇÔ
+                parent[x, y] = new PriorityNode(x, y); // ë‚˜ì¤‘ì— ì—¬ê¸° ë§ˆì§€ë§‰ ì´ë™ì— ëŒ€í•œ ì •ë³´ë„ ë„£ì–´ì•¼í•¨
             }
         }
     }
 
     PriorityNode Find(int x, int y)
     {
-        // ³ªÁß¿¡ ¿©±â ¸¶Áö¸· ÀÌµ¿¿¡ ´ëÇÑ Á¤º¸µµ ³Ö¾î¾ßÇÔ
+        // ë‚˜ì¤‘ì— ì—¬ê¸° ë§ˆì§€ë§‰ ì´ë™ì— ëŒ€í•œ ì •ë³´ë„ ë„£ì–´ì•¼í•¨
 
         if (x != parent[x, y].x || y != parent[x, y].y)
         {
@@ -106,7 +106,7 @@ public class Board : MonoBehaviour
         if (Cmp(a, b))
         {
             a.size += b.size;
-            parent[a.x, a.y] = a; // a´Â º¹»çº»ÀÌ¶ó ·çÆ®¿¡ µû·Î ´Ù½Ã ÀúÀåÇØ¾ßÇÔ
+            parent[a.x, a.y] = a; // aëŠ” ë³µì‚¬ë³¸ì´ë¼ ë£¨íŠ¸ì— ë”°ë¡œ ë‹¤ì‹œ ì €ì¥í•´ì•¼í•¨
             parent[b.x, b.y] = a;
 
         }
@@ -114,7 +114,7 @@ public class Board : MonoBehaviour
         {
             b.size += a.size;
             parent[a.x, a.y] = b;
-            parent[b.x, b.y] = b; // b´Â º¹»çº»ÀÌ¶ó ·çÆ®¿¡ µû·Î ´Ù½Ã ÀúÀåÇØ¾ßÇÔ
+            parent[b.x, b.y] = b; // bëŠ” ë³µì‚¬ë³¸ì´ë¼ ë£¨íŠ¸ì— ë”°ë¡œ ë‹¤ì‹œ ì €ì¥í•´ì•¼í•¨
 
         }
     }
@@ -134,11 +134,11 @@ public class Board : MonoBehaviour
         GameObject obj;
         if ((x + y) % 2 == 0)
         {
-            obj = Instantiate(WhiteCellPrefab, pos, Quaternion.identity, transform); // ºÎ¸ğ ¿ÀºêÁ§Æ® µû·Î ¸¸µé¾î¾ßÇÔ
+            obj = Instantiate(WhiteCellPrefab, pos, Quaternion.identity, ChessBoard);
         }
         else
         {
-            obj = Instantiate(BlackCellPrefab, pos, Quaternion.identity, transform); // ºÎ¸ğ ¿ÀºêÁ§Æ® µû·Î ¸¸µé¾î¾ßÇÔ
+            obj = Instantiate(BlackCellPrefab, pos, Quaternion.identity, ChessBoard);
         }
         SpriteRenderer spr = obj.GetComponent<SpriteRenderer>();
         spr.sortingOrder = -1;
@@ -168,7 +168,7 @@ public class Board : MonoBehaviour
 
     void CreateRandomPiece(int x, int y, int interval)
     {
-        int type = UnityEngine.Random.Range(0, 6); // Áö±İÀº Å·µµ ÀÓÀÇ »ı¼º, ³ªÁß¿£ ÇÏ³ª¸¸ »ı¼º
+        int type = UnityEngine.Random.Range(0, 6); // ì§€ê¸ˆì€ í‚¹ë„ ì„ì˜ ìƒì„±, ë‚˜ì¤‘ì—” í•˜ë‚˜ë§Œ ìƒì„±
         CreatePiece(x, y, type, interval);
     }
 
@@ -190,12 +190,12 @@ public class Board : MonoBehaviour
         bool isMatched = false;
 
         ResetParent();
-        Array.Clear(matchMask, 0, matchMask.Length); // false·Î ÃÊ±âÈ­
+        Array.Clear(matchMask, 0, matchMask.Length); // falseë¡œ ì´ˆê¸°í™”
 
-        // ¼¼·ÎÁÙ ¸ÅÄ¡ È®ÀÎ
+        // ì„¸ë¡œì¤„ ë§¤ì¹˜ í™•ì¸
         for (int x = 0; x < width; x++)
         {
-            Array.Fill(consecutiveCounts, 1); // 1·Î ÃÊ±âÈ­
+            Array.Fill(consecutiveCounts, 1); // 1ë¡œ ì´ˆê¸°í™”
             for (int y = 1; y < height; y++)
             {
                 if (CanMerge(board[x, y], board[x, y - 1]))
@@ -226,10 +226,10 @@ public class Board : MonoBehaviour
             }
         }
 
-        //°¡·ÎÁÙ ¸ÅÄ¡ È®ÀÎ
+        //ê°€ë¡œì¤„ ë§¤ì¹˜ í™•ì¸
         for (int y = 0; y < height; y++)
         {
-            Array.Fill(consecutiveCounts, 1); // 1·Î ÃÊ±âÈ­
+            Array.Fill(consecutiveCounts, 1); // 1ë¡œ ì´ˆê¸°í™”
             for (int x = 1; x < width; x++)
             {
                 if (CanMerge(board[x, y], board[x - 1, y]))
@@ -296,8 +296,8 @@ public class Board : MonoBehaviour
 
     IEnumerator CoMergeMatchedPieces()
     {
-        // ¹Ù·Î ¸ÓÁöµÇ¸é ¾î»öÇØ¼­ ³Ö¾îµĞ Àá±ñÀÇ ´ë±â ½Ã°£
-        // ³ªÁß¿¡ ¸ÅÄ¡½Ã Àá±ñ ±ôºıÀÎ´Ù°Å³ª ÇÏ´Â°Å Ãß°¡ÇÏ¸é º¯°æ
+        // ë°”ë¡œ ë¨¸ì§€ë˜ë©´ ì–´ìƒ‰í•´ì„œ ë„£ì–´ë‘” ì ê¹ì˜ ëŒ€ê¸° ì‹œê°„
+        // ë‚˜ì¤‘ì— ë§¤ì¹˜ì‹œ ì ê¹ ê¹œë¹¡ì¸ë‹¤ê±°ë‚˜ í•˜ëŠ”ê±° ì¶”ê°€í•˜ë©´ ë³€ê²½
         yield return new WaitForSeconds(0.5f);
 
         for (int x = 0; x < width; x++)
@@ -403,7 +403,7 @@ public class Board : MonoBehaviour
         yield return StartCoroutine(CoMatchingProcess());
     }
 
-    // ¸ÅÄ¡ µÇ´Â°Å ¾ø¾îµµ ½º¿Ò °¡´É
+    // ë§¤ì¹˜ ë˜ëŠ”ê±° ì—†ì–´ë„ ìŠ¤ì™‘ ê°€ëŠ¥
     IEnumerator CoSwapPiece(int x1, int y1, int x2, int y2)
     {
         if (isSwapping) yield break;
