@@ -20,7 +20,15 @@ public class GameManager : MonoBehaviour
 
     void Awake()
     {
-        Instance = this;
+        if(Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
         _swapCount = _maxSwapCount;
 
         _life = _maxLife;
