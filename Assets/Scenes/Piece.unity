@@ -917,7 +917,8 @@ MonoBehaviour:
   - {fileID: 5225140487835618598, guid: c81dfd118e88a41428da7e502ac9e66f, type: 3}
   - {fileID: 7069778869450294476, guid: 951a6be0ee5fe16448873e4614948327, type: 3}
   - {fileID: 1050967001974206150, guid: e05c1453717e1c043b3765aad4ee3d6f, type: 3}
-  - {fileID: 3830454710982669503, guid: afda7ae5e974dd64fa41fe2b978ca266, type: 3}
+  - {fileID: 901151866462240463, guid: ee4d62a1c70ddf140a9f1538074de632, type: 3}
+  ChessBoard: {fileID: 1748931409}
   BlackCellPrefab: {fileID: 7847915952495235388, guid: 1b0733d58f4a88d4bb353a1b64e5f6b5, type: 3}
   WhiteCellPrefab: {fileID: 4329480657029623076, guid: be779d0915961da4798433ba6c78fcdc, type: 3}
   cellIndicator: {fileID: 1480526473}
@@ -1175,6 +1176,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1748931408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1748931409}
+  m_Layer: 0
+  m_Name: ChessBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1748931409
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748931408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1787522021
 GameObject:
   m_ObjectHideFlags: 0
@@ -1275,6 +1307,7 @@ SceneRoots:
   - {fileID: 421202764}
   - {fileID: 1289126945}
   - {fileID: 1090113759}
+  - {fileID: 1748931409}
   - {fileID: 1114475520}
   - {fileID: 159792919}
   - {fileID: 943845344}

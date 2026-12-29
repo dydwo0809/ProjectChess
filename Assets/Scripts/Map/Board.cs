@@ -31,6 +31,7 @@ public class Board : MonoBehaviour
     Piece[,] board = new Piece[width, height];
 
     [SerializeField] Piece[] PiecePrefabs;
+    [SerializeField] Transform ChessBoard;
     [SerializeField] GameObject BlackCellPrefab;
     [SerializeField] GameObject WhiteCellPrefab;
 
