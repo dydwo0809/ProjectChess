@@ -85,6 +85,12 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void AddSwapCount(int bonus)
+    {
+        SwapCount += bonus;
+        UIManager.Instance.SetSwapCountText(SwapCount);
+    }
+
     public void LoseLife()
     {
 

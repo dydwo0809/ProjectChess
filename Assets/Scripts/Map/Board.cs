@@ -342,6 +342,10 @@ public class Board : MonoBehaviour
 
                     if (x == root.x && y == root.y)
                     {
+                        if (root.size > 3)
+                        {
+                            GameManager.Instance.AddSwapCount(root.size - 3);
+                        }
                         board[x, y].Upgrade();
                     }
                     else
