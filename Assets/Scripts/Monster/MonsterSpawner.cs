@@ -11,12 +11,17 @@ public class MonsterSpawner : MonoBehaviour
     [SerializeField] int _groupSize;
     [SerializeField] float _restTime;
 
+    // 몬스터 스폰에 대한 정보는 GameManager보다는 스포너가 가지고 있는게 맞음 - 용재
+    [SerializeField] int _firstMonsterCount = 20;
+    [SerializeField] int _addMonsterCount = 10;
+
     Queue<Monster> _pool = new Queue<Monster>();
 
     int _alive;
 
-    public void StartSpawn(int count)  
+    public void StartSpawn(int wave) // 스폰할 마릿수가 아닌 웨이브 정보를 받아 몬스터 스폰
     {
+        int count = _firstMonsterCount + _addMonsterCount * wave;
         _alive = count;
         StartCoroutine(SpawnRoutine(count));
     }
