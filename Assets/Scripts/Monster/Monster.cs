@@ -36,7 +36,7 @@ public class Monster : MonoBehaviour
         }
         _next++;
 
-        //TakeDamage(5); //위치 도착마다 5데미지 확인용
+        TakeDamage(4); //위치 도착마다 5데미지 확인용
 
         if (_next >= _waypoints.Length)
         {

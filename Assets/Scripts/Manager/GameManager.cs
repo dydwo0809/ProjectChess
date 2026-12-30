@@ -4,12 +4,14 @@ using UnityEngine.InputSystem; //임시
 public class GameManager : MonoBehaviour
 {
 
+    enum GameState {Puzzle, Battle, Win, Lose}
     public static GameManager Instance;
-    [SerializeField] int _maxSwapCount = 30;
+    [SerializeField] int _baseSwapCount = 30;
     [SerializeField] int _maxLife = 5;
     [SerializeField] MonsterSpawner _spawner;
     [SerializeField] int _firstMonsterCount = 20;
     [SerializeField] int _addMonsterCount = 10;
+    [SerializeField] int _maxWave = 10;
 
     int _swapCount;
     int _life;
@@ -29,7 +31,7 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        _swapCount = _maxSwapCount;
+        _swapCount = _baseSwapCount;
 
         _life = _maxLife;
     }
@@ -59,7 +61,11 @@ public class GameManager : MonoBehaviour
     public void EndWave()
     {
         _wave++;
-        _swapCount = _maxSwapCount;
+        if(_wave >= _maxWave)
+        {
+            return;
+        }
+        _swapCount = _baseSwapCount;
         _canStart = true; //임시
         //StartWave(); //강제 웨이브 시작 임시 
     }
