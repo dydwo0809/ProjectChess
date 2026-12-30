@@ -66,7 +66,7 @@ public class Piece : MonoBehaviour
     protected virtual void Start()
     {
         AttackDamage = 1;
-        AttackSpeed = 0.5f;
+        AttackSpeed = 0.2f;
         attackInterval = AttackSpeed != 0 ? 1f / AttackSpeed : 9999f;
         attackTimer = 0;
     }

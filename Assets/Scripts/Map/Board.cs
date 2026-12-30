@@ -173,8 +173,39 @@ public class Board : MonoBehaviour
         CreatePiece(x, y, type, interval);
     }
 
+    void Reset()
+    {
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (board[x, y] != null)
+                {
+                    Destroy(board[x, y].gameObject);
+                    board[x, y] = null;
+                }
+            }
+        }
+
+        // 앞에부터 삭제하면 앞으로 땡겨지면서 문제 생김
+        for (int i = ChessBoard.childCount - 1; i >= 0; i--)
+        {
+            Destroy(ChessBoard.GetChild(i).gameObject);
+        }
+
+        Array.Clear(matchMask, 0, matchMask.Length);
+        Array.Clear(consecutiveCounts, 0, consecutiveCounts.Length);
+        ResetParent();
+
+        movingPieceCount = 0;
+        isAutoProcessing = false;
+        isSwapping = false;
+    }
+
     void Init()
     {
+        Reset();
+
         CreatBackgroundCell();
 
         for (int x = 0; x < width; x++)
@@ -383,10 +414,7 @@ public class Board : MonoBehaviour
         if (isAutoProcessing) yield break;
         isAutoProcessing = true;
 
-        while (movingPieceCount > 0)
-        {
-            yield return null;
-        }
+        // 움직이는 블록 없을때까지 대기하는 기능 여기보다는 이거 호출하는 부분에서 대기하고 호출하는게 의미상 맞는거 같아서 옮김
 
         while (Match())
         {
@@ -400,6 +428,11 @@ public class Board : MonoBehaviour
     IEnumerator CoGameStart()
     {
         Init();
+
+        while (movingPieceCount > 0)
+        {
+            yield return null;
+        }
 
         yield return StartCoroutine(CoMatchingProcess());
     }
@@ -424,12 +457,20 @@ public class Board : MonoBehaviour
 
         yield return StartCoroutine(CoMatchingProcess());
 
+        GameManager.Instance.UseSwap();
+
         isSwapping = false;
     }
 
     Vector3 ClampBoard(Vector3 pos)
     {
         return new Vector3(Mathf.Clamp(pos.x, minBoardX, maxBoardX), Mathf.Clamp(pos.y, minBoardY, maxBoardY), 0);
+    }
+
+    public void GameStart()
+    {
+        StopAllCoroutines();
+        StartCoroutine(CoGameStart());
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -442,14 +483,13 @@ public class Board : MonoBehaviour
         maxBoardX = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).x;
         maxBoardY = grid.GetCellCenterWorld(new Vector3Int(width - 1, height - 1, 0)).y;
 
-        StartCoroutine(CoGameStart());
-
         cellSize = grid.cellSize;
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (GameManager.Instance.State != GameManager.GameState.Puzzle) return;
         if (isAutoProcessing || isSwapping) return;
 
         Vector3Int gridPos = grid.WorldToCell(InputManager.Instance.MousePos);
@@ -499,7 +539,10 @@ public class Board : MonoBehaviour
             }
             else 
             {
-                StartCoroutine(CoSwapPiece(selectedCell.x, selectedCell.y, dragEndPos.x, dragEndPos.y));
+                if (GameManager.Instance.HasRemainingSwapCount())
+                {
+                    StartCoroutine(CoSwapPiece(selectedCell.x, selectedCell.y, dragEndPos.x, dragEndPos.y));
+                }
             }
         }
     }

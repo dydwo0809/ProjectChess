@@ -148,12 +148,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69bb50cf3713883429678177ead905e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  _baseSwapCount: 30
+  _baseSwapCount: 5
   _maxLife: 5
   _spawner: {fileID: 790474166}
-  _firstMonsterCount: 20
-  _addMonsterCount: 10
   _maxWave: 10
+  _board: {fileID: 1090113757}
 --- !u!4 &159792919
 Transform:
   m_ObjectHideFlags: 0
@@ -780,6 +779,8 @@ MonoBehaviour:
   _spawnTime: 0.1
   _groupSize: 5
   _restTime: 1
+  _firstMonsterCount: 20
+  _addMonsterCount: 10
 --- !u!1 &943845340
 GameObject:
   m_ObjectHideFlags: 0

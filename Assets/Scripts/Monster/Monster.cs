@@ -8,9 +8,11 @@ public class Monster : MonoBehaviour
 
     MonsterSpawner _spawner;
     Transform[] _waypoints;
-    Transform _transform;
+    // 불필요한 자기 자신의 transform 저장 제거 - 용재
     int _next;
     int _hp;
+
+    public bool IsDead { get; private set; } // 몬스터 사망 여부 추가 - 용재
 
     public void Init(MonsterSpawner spawner, Transform[] waypoints)
     {
@@ -18,7 +20,7 @@ public class Monster : MonoBehaviour
         _waypoints = waypoints;
         _next = 0;
         _hp = _maxHp;
-        _transform = transform;
+        IsDead = false;
     }
 
     public void Move()
@@ -26,19 +28,21 @@ public class Monster : MonoBehaviour
         Vector3 targetPos = _waypoints[_next].position;
         float step = _speed * Time.deltaTime;
 
-        Vector3 movePos = Vector3.MoveTowards(_transform.position, targetPos, step);
-        _transform.position = movePos;
-        float distance = Vector3.Distance(movePos, targetPos);
+        Vector3 movePos = Vector3.MoveTowards(transform.position, targetPos, step);
+        transform.position = movePos;
+        float distSqr = (targetPos - movePos).sqrMagnitude; // 루트 연산 제거 - 용재
 
-        if (distance > _arriveDistance)
+        if (distSqr > _arriveDistance * _arriveDistance)
         {                 
             return;
         }
         _next++;
 
-        TakeDamage(4); //위치 도착마다 5데미지 확인용
+        TakeDamage(4); //위치 도착마다 4데미지 확인용
 
-        if (_next >= _waypoints.Length)
+        //TakeDamage에서 죽어서 비활성화 하더라도 뒷부분이 여전히 실행될 수 있음 - 용재
+
+        if (!IsDead && _next >= _waypoints.Length) //죽었는지 확인 추가 - 용재
         {
             Arrive();
         }
@@ -52,7 +56,7 @@ public class Monster : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
-        if (!gameObject.activeSelf)
+        if (IsDead)
         {
             return;
         }
@@ -67,6 +71,7 @@ public class Monster : MonoBehaviour
 
     public void Die()
     {
+        IsDead = true;
         _spawner.ReturnMonster(this);
     }
 
