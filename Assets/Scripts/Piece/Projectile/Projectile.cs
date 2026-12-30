@@ -21,7 +21,7 @@ public class Projectile : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (target.IsDead)
+        if (target == null || target.IsDead)
         {
             Destroy(gameObject);
             return;
@@ -36,6 +36,7 @@ public class Projectile : MonoBehaviour
         if (distSqr < 0.5 * 0.5)
         {
             target.TakeDamage(attackDamage);
+            Destroy(gameObject);
         }
     }
 }

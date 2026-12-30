@@ -93,12 +93,12 @@ public class GameManager : MonoBehaviour
 
     public void LoseLife()
     {
+        _life--; // 피를 먼저 까고 사망 처리 - 용재
 
         if (_life <= 0)
         {
             State = GameState.Lose;
             return;
         }
-        _life--;
     }
 }

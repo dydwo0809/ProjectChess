@@ -51,7 +51,7 @@ public class Monster : MonoBehaviour
     void Arrive()
     {
         GameManager.Instance.LoseLife();
-        _spawner.ReturnMonster(this);
+        Die(); // 통일 그냥 되돌리는게 아니라 죽여서 몬스터가 사라질 떄 상황을 통일 - 용재
     }
 
     public void TakeDamage(int damage)
