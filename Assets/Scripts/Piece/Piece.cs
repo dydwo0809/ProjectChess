@@ -19,9 +19,12 @@ public class Piece : MonoBehaviour
 
     public int AttackDamage;
     public float AttackSpeed;
+    float attackInterval;
+    float attackTimer;
     public int RequiredAttackCount;
 
     public SpriteRenderer sprRenderer;
+    [SerializeField] Projectile BasicAttackProjectilePrefab;
 
     static public Color[] tempColor =
     {
@@ -42,6 +45,17 @@ public class Piece : MonoBehaviour
        SetColor(Tier);
     }
 
+    protected virtual void BasicAttack(Monster target)
+    {
+        Projectile bullet = Instantiate(BasicAttackProjectilePrefab, transform.position, Quaternion.identity);
+        bullet.Init(target, AttackDamage);
+    }
+
+    protected virtual void CastSkill()
+    {
+
+    }
+
     protected virtual void Awake()
     {
         sprRenderer = GetComponent<SpriteRenderer>();
@@ -49,14 +63,27 @@ public class Piece : MonoBehaviour
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected virtual void Start()
     {
-        
+        AttackDamage = 1;
+        AttackSpeed = 0.5f;
+        attackInterval = AttackSpeed != 0 ? 1f / AttackSpeed : 9999f;
+        attackTimer = 0;
     }
 
     // Update is called once per frame
-    void Update()
+    protected virtual void Update()
     {
-        
+        attackTimer += Time.deltaTime;
+        if (attackTimer >= attackInterval)
+        {
+            Monster target = FindFirstObjectByType<Monster>();
+
+            if (target == null)
+                return;
+
+            attackTimer = 0;
+            BasicAttack(target);
+        }
     }
 }

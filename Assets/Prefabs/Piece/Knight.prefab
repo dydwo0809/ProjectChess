@@ -109,3 +109,4 @@ MonoBehaviour:
   AttackSpeed: 0
   RequiredAttackCount: 0
   sprRenderer: {fileID: 0}
+  BasicAttackProjectilePrefab: {fileID: -420680407739554785, guid: 0f5765ccb8839804083bc3c9402d74c0, type: 3}
