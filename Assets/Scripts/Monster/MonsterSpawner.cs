@@ -19,9 +19,9 @@ public class MonsterSpawner : MonoBehaviour
 
     int _alive;
 
-    public void StartSpawn(int wave) // 스폰할 마릿수가 아닌 웨이브 정보를 받아 몬스터 스폰
+    public void StartSpawn(int round) // 스폰할 마릿수가 아닌 웨이브 정보를 받아 몬스터 스폰 - 용재
     {
-        int count = _firstMonsterCount + _addMonsterCount * wave;
+        int count = _firstMonsterCount + _addMonsterCount * (round - 1); // 라운드는 1부터 시작하니 round - 1로 변경 - 용재
         _alive = count;
         StartCoroutine(SpawnRoutine(count));
     }
@@ -76,10 +76,4 @@ public class MonsterSpawner : MonoBehaviour
         _pool.Enqueue(monster);
         _alive--;
     }
-
-    void OnGUI() //임시
-    { //임시
-        GUI.skin.box.fontSize = 40; //임시
-        GUI.Box(new Rect(200, 90, 400, 60), "남은 몬스터 : " + _alive); //임시
-    } //임시
 }

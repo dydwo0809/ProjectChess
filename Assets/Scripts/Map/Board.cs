@@ -442,6 +442,7 @@ public class Board : MonoBehaviour
     {
         if (isSwapping) yield break;
         isSwapping = true;
+        GameManager.Instance.UseSwap();
 
         Piece temp = board[x1, y1];
         board[x1, y1] = board[x2, y2];
@@ -456,8 +457,6 @@ public class Board : MonoBehaviour
         }
 
         yield return StartCoroutine(CoMatchingProcess());
-
-        GameManager.Instance.UseSwap();
 
         isSwapping = false;
     }
