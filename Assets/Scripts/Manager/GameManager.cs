@@ -32,9 +32,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         SwapCount = _baseSwapCount;
-        UIManager.Instance.SetSwapCountText(SwapCount);
         _round = 1;
-        UIManager.Instance.SetRoundCountText(_round);
         _life = _maxLife;
         State = GameState.Puzzle;
     }
@@ -42,6 +40,8 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         _board.GameStart();
+        UIManager.Instance.SetSwapCountText(SwapCount);
+        UIManager.Instance.SetRoundCountText(_round);
     }
 
     public void StartWave()
