@@ -431,12 +431,16 @@ public class Board : MonoBehaviour
 
     IEnumerator CoGameStart()
     {
+        isAutoProcessing = true;
+
         Init();
 
         while (movingPieceCount > 0)
         {
             yield return null;
         }
+
+        isAutoProcessing = false;
 
         yield return StartCoroutine(CoMatchingProcess());
     }
@@ -446,7 +450,8 @@ public class Board : MonoBehaviour
     {
         if (isSwapping) yield break;
         isSwapping = true;
-        GameManager.Instance.UseSwap();
+
+        UIManager.Instance.SetSwapCountText(GameManager.Instance.SwapCount);
 
         Piece temp = board[x1, y1];
         board[x1, y1] = board[x2, y2];
@@ -462,6 +467,7 @@ public class Board : MonoBehaviour
 
         yield return StartCoroutine(CoMatchingProcess());
 
+        GameManager.Instance.UseSwap();
         isSwapping = false;
     }
 
@@ -511,6 +517,7 @@ public class Board : MonoBehaviour
             selectedCell = gridPos;
             isDragging = true;
             dragStartPos = InputManager.Instance.MousePos;
+            dragOffset = Vector3.zero;
             board[selectedCell.x, selectedCell.y].sprRenderer.sortingOrder = 1;
             dragStartCellCenterPos = grid.GetCellCenterWorld(selectedCell);
         }
