@@ -12,6 +12,7 @@ public class InputManager : MonoBehaviour
     public bool IsMouseDown { get; private set; }
     public bool IsMouseUp { get; private set; }
     public bool IsMousePressed { get; private set; }
+    public float ScrollInput {  get; private set; }
 
     //public LayerMask BoardMask;
 
@@ -41,6 +42,8 @@ public class InputManager : MonoBehaviour
         IsMouseDown = mouse.leftButton.wasPressedThisFrame;
         IsMouseUp = mouse.leftButton.wasReleasedThisFrame;
         IsMousePressed = mouse.leftButton.isPressed;
+
+        ScrollInput = mouse.scroll.ReadValue().y;
 
         Vector3 screenPos = mouse.position.ReadValue();
         screenPos.z = -camera.transform.position.z;
