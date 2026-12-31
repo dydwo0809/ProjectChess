@@ -2931,9 +2931,9 @@ MonoBehaviour:
   - {fileID: 310768599}
   - {fileID: 477413301}
   _spawnTime: 0.1
-  _groupSize: 5
+  _groupSize: 35
   _restTime: 1
-  _firstMonsterCount: 20
+  _firstMonsterCount: 100
   _addMonsterCount: 10
 --- !u!1 &839406747
 GameObject:
