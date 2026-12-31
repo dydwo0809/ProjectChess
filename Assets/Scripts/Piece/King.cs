@@ -11,6 +11,7 @@ public class King : Piece
     protected override void Start()
     {
         base.Start();
+        isAttackPiece = false;
     }
 
     // Update is called once per frame

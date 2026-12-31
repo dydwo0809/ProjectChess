@@ -23,7 +23,7 @@ public class Piece : MonoBehaviour
     float attackTimer;
     public int RequiredAttackCount;
 
-    bool isAttackPiece;
+    public bool isAttackPiece;
 
     public SpriteRenderer sprRenderer;
     [SerializeField] Projectile BasicAttackProjectilePrefab;
@@ -47,15 +47,10 @@ public class Piece : MonoBehaviour
        SetColor(Tier);
     }
 
-    protected virtual void BasicAttack(Monster target)
+    protected virtual void Attack(Monster target)
     {
-        Projectile bullet = Instantiate(BasicAttackProjectilePrefab, transform.position, Quaternion.identity);
-        bullet.Init(target, AttackDamage);
-    }
-
-    protected virtual void CastSkill()
-    {
-
+        //Projectile bullet = Instantiate(BasicAttackProjectilePrefab, transform.position, Quaternion.identity);
+        //bullet.Init(target, AttackDamage);
     }
 
     protected virtual void Awake()
@@ -85,7 +80,7 @@ public class Piece : MonoBehaviour
                 return;
 
             attackTimer = 0;
-            BasicAttack(target);
+            Attack(target);
         }
     }
 }
