@@ -2042,6 +2042,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -2167,6 +2168,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9daa0e6f4216fa3469d027a63e5aa803, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  minCameraSize: 3.5
+  maxCameraSize: 10
+  scrollSpeed: 0.3
 --- !u!1 &536611877
 GameObject:
   m_ObjectHideFlags: 0
@@ -2931,9 +2947,9 @@ MonoBehaviour:
   - {fileID: 310768599}
   - {fileID: 477413301}
   _spawnTime: 0.1
-  _groupSize: 35
+  _groupSize: 5
   _restTime: 1
-  _firstMonsterCount: 100
+  _firstMonsterCount: 20
   _addMonsterCount: 10
 --- !u!1 &839406747
 GameObject:
