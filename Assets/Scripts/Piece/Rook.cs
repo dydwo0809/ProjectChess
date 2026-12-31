@@ -11,6 +11,7 @@ public class Rook : Piece
     protected override void Start()
     {
         base.Start();
+        isAttackPiece = true;
     }
 
     // Update is called once per frame
