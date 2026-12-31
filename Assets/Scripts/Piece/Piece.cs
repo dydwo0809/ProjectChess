@@ -23,6 +23,8 @@ public class Piece : MonoBehaviour
     float attackTimer;
     public int RequiredAttackCount;
 
+    bool isAttackPiece;
+
     public SpriteRenderer sprRenderer;
     [SerializeField] Projectile BasicAttackProjectilePrefab;
 
