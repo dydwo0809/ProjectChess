@@ -173,7 +173,7 @@ public class Board : MonoBehaviour
         CreatePiece(x, y, type, interval);
     }
 
-    void Reset()
+    void ClearBoard()
     {
         for (int x = 0; x < width; x++)
         {
@@ -204,7 +204,7 @@ public class Board : MonoBehaviour
 
     void Init()
     {
-        Reset();
+        ClearBoard();
 
         CreatBackgroundCell();
 
